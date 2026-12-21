@@ -499,29 +499,7 @@ function desactivar() {
   if (miSec) miSec.classList.add("oculto");
   if (miBoton) miBoton.removeAttribute("aria-current");
 }
-function inyectarNavegacion() {
-  var menu = $(".menu"); if (!menu) return;
-  miBoton = el('<button type="button"><span class="ico">📨</span><span>Comunicación</span></button>');
-  var ref = null;
-  $$("button", menu).forEach(function (b) { if (/ajuste|copia|configuraci|datos/i.test(b.textContent || "")) ref = b; });
-  if (ref) menu.insertBefore(miBoton, ref); else menu.appendChild(miBoton);
-  miBoton.addEventListener("click", function (e) {
-    e.preventDefault();
-    if (location.hash === "#comunicacion") activarComunicacion();
-    else location.hash = "#comunicacion";
-  });
-  menu.addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (b && b !== miBoton) setTimeout(function () { if (location.hash !== "#comunicacion") desactivar(); }, 80);
-  });
-}
-function inyectarSeccion() {
-  var main = $("main") || document.body;
-  miSec = el('<section id="comunicacion" class="oculto"><h2>Comunicación clínica</h2>' +
-    '<p class="ayuda">Canal paciente ↔ equipo. Los mensajes se redactan en este dispositivo y solo salen al pulsar Enviar (tus apps de WhatsApp, correo o navegador). Sin servidores intermedios.</p>' +
-    '<div id="mnx-cuerpo"></div></section>');
-  main.appendChild(miSec);
-}
+
 function inyectarCSS() {
   var s = document.createElement("style");
   s.textContent = [
@@ -550,21 +528,108 @@ function inyectarCSS() {
   ].join("\n");
   document.head.appendChild(s);
 }
+/* ===== v3.2 · inyección robusta de la pestaña + arranque ===== */
+var NAV_CANDIDATOS = ".menu, nav, .tabs, .tabbar, .bottom-nav, [role='tablist']";
+
+function botonesDe(n) {
+  var b = $$(":scope > button, :scope > a", n);
+  return b.length ? b : $$("button, a", n);
+}
+function navVisible() {
+  var lista = $$(NAV_CANDIDATOS).filter(function (n) {
+    return !n.closest("#comunicacion") && botonesDe(n).length >= 2;
+  });
+  return lista.filter(function (n) { return n.classList.contains("menu") && n.offsetParent !== null; })[0]
+      || lista.filter(function (n) { return n.offsetParent !== null; })[0]
+      || $(".menu") || lista[0] || null;
+}
+function botonRefugio() {
+  if (document.getElementById("mnx-refugio")) return;
+  var b = el('<button id="mnx-refugio" type="button" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:var(--grad,#0f9d8f);color:#fff;border:0;border-radius:999px;padding:.7rem 1rem;font:700 .9rem system-ui;box-shadow:0 4px 14px rgba(0,0,0,.28)">📨 Comunicación</button>');
+  b.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (location.hash !== "#comunicacion") location.hash = "#comunicacion";
+    activarComunicacion();
+  });
+  document.body.appendChild(b);
+}
+function quitarRefugio() { var b = document.getElementById("mnx-refugio"); if (b) b.remove(); }
+
+function inyectarSeccion() {
+  var previo = document.getElementById("comunicacion");
+  if (previo) { miSec = previo; return; }                 // idempotente: no duplica
+  var main = document.querySelector("main") || document.body;
+  miSec = el('<section id="comunicacion" class="oculto"><h2>Comunicación clínica</h2>' +
+    '<p class="ayuda">Canal paciente ↔ equipo. Los mensajes se redactan en este dispositivo y solo salen al pulsar Enviar (tus apps de WhatsApp, correo o navegador). Sin servidores intermedios.</p>' +
+    '<div id="mnx-cuerpo"></div></section>');
+  main.appendChild(miSec);
+}
+function inyectarNavegacion() {
+  var menu = navVisible();
+  if (!menu) { botonRefugio(); return false; }            // ya no es un fallo silencioso
+  var previo = menu.querySelector("[data-mnx-com]");
+  if (previo) { miBoton = previo; return menu.offsetParent !== null; }
+  miBoton = el('<button type="button" data-mnx-com="1"><span class="ico">📨</span><span>Comunicación</span></button>');
+  var ref = null;
+  botonesDe(menu).forEach(function (b) {
+    if (/ajuste|copia|configuraci|datos/i.test(b.textContent || "")) ref = b;
+  });
+  if (ref) menu.insertBefore(miBoton, ref); else menu.appendChild(miBoton);
+  miBoton.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (location.hash !== "#comunicacion") location.hash = "#comunicacion";
+    activarComunicacion();
+  });
+  menu.addEventListener("click", function (e) {
+    var b = e.target.closest("button,a");
+    if (b && b !== miBoton) setTimeout(function () { if (location.hash !== "#comunicacion") desactivar(); }, 80);
+  });
+  // que el botón no se salga de la pantalla en móvil
+  var cs = getComputedStyle(menu);
+  if (cs.overflowX === "hidden") menu.style.overflowX = "auto";
+  if (cs.display === "grid") {
+    var cols = cs.gridTemplateColumns.split(" ").filter(Boolean).length;
+    if (cols < menu.children.length) menu.style.gridTemplateColumns = "repeat(" + menu.children.length + ",minmax(0,1fr))";
+  }
+  var visible = menu.offsetParent !== null;
+  if (visible) quitarRefugio(); else botonRefugio();      // menú oculto (hamburguesa) → refugio
+  return visible;
+}
+function asegurar() {
+  inyectarSeccion();
+  var ok = inyectarNavegacion();
+  if (location.hash === "#comunicacion" && miSec) activarComunicacion();
+  return ok;
+}
+function vigilar() {                                       // el mismo vigilante de Mediciones
+  var t;
+  try {
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (!miSec || !document.body.contains(miSec) || !miBoton || !document.body.contains(miBoton)) asegurar();
+      }, 250);
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+}
 function init() {
   try {
     inyectarCSS();
     var secMed = document.getElementById("mediciones");
-    if (!secMed) $$("main section, main > div").some(function (s) { if (/Nueva medición/i.test(s.textContent || "")) { secMed = s; return true; } });
+    if (!secMed) $$("main section, main > div").some(function (s) {
+      if (/Nueva medición/i.test(s.textContent || "")) { secMed = s; return true; }
+    });
     if (secMed) inyectarMediciones(secMed);
-    inyectarSeccion();
-    inyectarNavegacion();
+    var ok = asegurar();
+    vigilar();
+    [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(asegurar, ms); });  // nav que llega tarde
     window.addEventListener("hashchange", function () { if (location.hash === "#comunicacion") activarComunicacion(); else desactivar(); });
-    window.addEventListener("online", function () { if (miSec && !miSec.classList.contains("oculto")) renderComunicacion(); });
+    window.addEventListener("online",  function () { if (miSec && !miSec.classList.contains("oculto")) renderComunicacion(); });
     window.addEventListener("offline", function () { if (miSec && !miSec.classList.contains("oculto")) renderComunicacion(); });
-    if (location.hash === "#comunicacion") setTimeout(activarComunicacion, 350);
-    console.log("mejoras-v3 " + V + " activada");
+    console.log("mejoras-v3 " + V + " · nav " + (ok ? "visible OK" : "en refugio flotante"));
   } catch (e) { console.warn("mejoras-v3: fallo parcial", e); }
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 400); });
 else setTimeout(init, 400);
+
 })();
