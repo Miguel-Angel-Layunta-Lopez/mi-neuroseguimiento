@@ -10,7 +10,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3f7fb",
-  "theme_color": "#143b60",
+  "theme-color": "#143b60",
   "categories": ["health", "medical", "lifestyle"],
   "icons": [
     { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
@@ -21,6 +21,7 @@
   "shortcuts": [
     { "name": "Diario", "short_name": "Diario", "url": "./#diario" },
     { "name": "Cuestionarios", "short_name": "Cuestionarios", "url": "./#cuestionarios" },
+    { "name": "Comunicación", "short_name": "Comunicación", "url": "./#comunicacion" },
     { "name": "Informe", "short_name": "Informe", "url": "./#informe" }
   ]
 }

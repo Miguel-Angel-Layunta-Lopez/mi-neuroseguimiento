@@ -1,11 +1,12 @@
 "use strict";
 
-const CACHE = "mi-neuroseguimiento-v6";
+const CACHE = "mi-neuroseguimiento-v7";
 
 const ARCHIVOS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./mejoras-v3.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon.svg"
