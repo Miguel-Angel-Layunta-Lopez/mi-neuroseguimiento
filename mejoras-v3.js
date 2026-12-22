@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.8";
+var V = "v3.9";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -583,7 +583,8 @@ function exportFHIR() {
     (Array.isArray(db.pautas) ? db.pautas : []).forEach(function (p) {
       if (!p || !p.nombre) return;
       var ini = p.inicio || "", fin = p.fin || "", est = "active";
-      if (ini && new Date(ini + "T23:59") > _hoy) est = "intended";
+            if (ini && new Date(ini + "T00:00") > _hoy) est = "intended";
+
       else if (fin && new Date(fin + "T12:00") < _hoy) est = "completed";
       var ms = {
         resourceType: "MedicationStatement",
@@ -603,6 +604,22 @@ function exportFHIR() {
       entries.push({ resource: ms });
     });
   } catch (e) { console.warn("pautas export:", e); }
+    // ---- Orden del Bundle: tipo, y fecha (reciente primero) dentro del tipo ----
+  try {
+    var RANGO = { Patient: 0, Condition: 1, MedicationStatement: 2, Observation: 3 };
+    entries.sort(function (a, b) {
+      var ra = a.resource || {}, rb = b.resource || {};
+      var ta = RANGO[ra.resourceType], tb = RANGO[rb.resourceType];
+      ta = (ta === undefined) ? 9 : ta; tb = (tb === undefined) ? 9 : tb;
+      if (ta !== tb) return ta - tb;
+      var fa = ra.effectiveDateTime || (ra.effectivePeriod && ra.effectivePeriod.start) || "";
+      var fb = rb.effectiveDateTime || (rb.effectivePeriod && rb.effectivePeriod.start) || "";
+      if (fa < fb) return 1;
+      if (fa > fb) return -1;
+      return 0;
+    });
+  } catch (e) { console.warn("orden:", e); }
+
 
   var bundle = { resourceType: "Bundle", type: "collection", timestamp: new Date().toISOString(),
     meta: { source: "Mi Neuroseguimiento v2.2 + mejoras-v3 " + V }, entry: entries };

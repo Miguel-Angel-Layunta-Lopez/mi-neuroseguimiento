@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "mi-neuroseguimiento-v14";
+const CACHE = "mi-neuroseguimiento-v15";
 
 const ARCHIVOS = [
   "./",
