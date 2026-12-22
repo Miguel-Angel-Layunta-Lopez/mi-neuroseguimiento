@@ -745,6 +745,7 @@ const rangoDe=(inst,total)=>{const r=(inst.rangos||[]).find(x=>total>=x[0]&&tota
 
 /* ============================== NAVEGACIÓN ============================== */
 const VISTAS={
+
  inicio:{t:"Inicio",d:"Resumen de tu seguimiento",i:"🏠"},
  patologia:{t:"Mi patología",d:"Qué quieres seguir",i:"📋"},
  diario:{t:"Diario",d:"Síntomas y acontecimientos",i:"📝"},
@@ -757,7 +758,8 @@ const VISTAS={
  informe:{t:"Informe",d:"Resumen para la consulta",i:"📄"},
  emergencia:{t:"Emergencia",d:"Señales de alarma y ficha",i:"🚨"},
  metodo:{t:"Método",d:"Cómo funciona la app",i:"🔬"},
- datos:{t:"Mis datos",d:"Perfil y copias de seguridad",i:"💾"}
+ datos:{t:"Mis datos",d:"Perfil y copias de seguridad",i:"💾"},
+  comunicacion:{t:"Comunicación",d:"Equipo clínico, mensajes e informes",i:"📨"}
 };
 const MOVILES=["inicio","diario","cuestionarios","informe"];
 function construirMenus(){
@@ -1270,7 +1272,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
   });
 })();
 </script>
-<script src="./mejoras-v3.js?v=3.2" defer></script>
+<script src="./mejoras-v3.js?v=3.6" defer></script>
 
 </body>
 </html>

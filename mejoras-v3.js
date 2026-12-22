@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.1";
+var V = "v3.6";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -29,7 +29,13 @@ function el(html) { var t = document.createElement("template"); t.innerHTML = St
 function $(s, c) { return (c || document).querySelector(s); }
 function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
 function uid() { return Date.now() + "-" + Math.floor(Math.random() * 1e6); }
-function nombrePaciente() { return get(K.perfil, {}).nombre || "paciente"; }
+function nombrePaciente() {
+  var n = get(K.perfil, {}).nombre;
+  if (n) return n;
+  try { if (typeof db === "object" && db && db.perfil && db.perfil.nombre) return db.perfil.nombre; } catch (e) {}
+  return "paciente";
+}
+
 
 /* ---------- tipos y bandas ---------- */
 var TIPOS = {
@@ -82,6 +88,13 @@ function tendencia(lista, tipo) {
 }
 
 /* ---------- lectura defensiva de los datos de la app original ---------- */
+function metaMedicion(id) {
+  try {
+    var l = (typeof MEDICIONES === "object" && MEDICIONES) ? MEDICIONES : [];
+    return l.filter(function (x) { return x.id === id; })[0] || {};
+  } catch (e) { return {}; }
+}
+
 function escanearApp() {
   var res = { diario: [], mediciones: [], medicacion: [], patologias: [], nombre: "" };
   try {
@@ -104,12 +117,26 @@ function escanearApp() {
       arr.forEach(function (o) {
         if (!o || typeof o !== "object") return;
         if (o.intensidad !== undefined && o.fecha) res.diario.push(o);
-        else if (o.valor !== undefined && o.fecha) res.mediciones.push(o);
+        else if ((o.valor !== undefined || o.v1 !== undefined) && o.fecha) res.mediciones.push(o.valor !== undefined ? o : (function () {
+  var m = metaMedicion(o.tipo);
+  return { tipo: o.tipo, nombre: m.nombre || o.tipo, valor: o.v1, v2: o.v2, unidad: m.unidad || "", fecha: o.fecha, hora: o.hora || "", contexto: o.contexto || "" };
+})());
+
+
         else if (o.nombre && o.hora && (o.dosis !== undefined || o.pauta !== undefined)) res.medicacion.push(o);
       });
     }
   } catch (e) {}
   res.patologias = res.patologias.filter(function (x, i, s) { return s.indexOf(x) === i; });
+  try {
+  if (typeof db === "object" && db && Object.prototype.toString.call(db.patologias) === "[object Array]") {
+    db.patologias.forEach(function (id) {
+      var p = (typeof patPorId === "function" && patPorId(id)) || { nombre: id };
+      res.patologias.push(p.nombre);
+    });
+  }
+} catch (e) {}
+
   return res;
 }
 function resumenCorto() {
@@ -130,13 +157,40 @@ function resumenCorto() {
 function encabezado() {
   return "[Mi Neuroseguimiento v2.2+capa v3 · mensaje generado desde la app]\nPaciente: " + nombrePaciente() + "\nFecha: " + fFecha(hoyISO());
 }
-function textoInforme() {
-  var inf = "";
-  var sec = document.getElementById("informe");
-  if (sec) inf = (sec.innerText || "").replace(/\n{3,}/g, "\n\n").trim();
-  if (inf.length > 3000) inf = inf.slice(0, 3000) + "\n…(resumen truncado; usa «Imprimir / PDF» para el documento completo)";
-  return encabezado() + "\n\n" + (inf || "(Abre la pestaña Informe de la app y vuelve a intentarlo.)") + "\n\n— Mediciones v3 —\n" + (resumenCorto() || "(sin registros)");
+function htmlInforme() {
+  var h = "";
+  try { if (typeof construirInformeHTML === "function") h = construirInformeHTML(); } catch (e) {}
+  if (!h) { var pv = document.getElementById("informeVista"); h = pv ? pv.innerHTML : ""; }
+  return h;
 }
+function htmlPlano(html) {
+  var d = el('<div style="position:absolute;left:-9999px;top:0;width:640px"></div>');
+  d.innerHTML = String(html || "");
+  document.body.appendChild(d);
+  var t = d.innerText || d.textContent || "";
+  d.remove();
+  return t.replace(/\n{3,}/g, "\n\n").trim();
+}
+function tablaV3HTML() {
+  var l = get(K.med, []);
+  if (!l.length) return "";
+  var filas = l.slice().reverse().slice(0, 60).map(function (m) {
+    var t = TIPOS[m.tipo] || {}, e = estadoDe(m.tipo, m.valor);
+    return "<tr><td>" + fFecha(m.fecha) + " " + esc(m.hora || "") + "</td><td>" + esc(t.label || m.tipo) +
+      "</td><td>" + m.valor + " " + esc(t.unidad || "") + "</td><td>" + esc(e.texto) + "</td></tr>";
+  }).join("");
+  return "<section><h2>Mediciones de la ampliación v3</h2><table><thead><tr><th>Fecha</th><th>Medición</th>" +
+    "<th>Valor</th><th>Referencia orientativa</th></tr></thead><tbody>" + filas + "</tbody></table>" +
+    "<p class='informe-pie'>Valores autorregistrados por el paciente. Las bandas son orientativas y no sustituyen la valoración clínica.</p></section>";
+}
+function textoInforme() {
+  var inf = htmlPlano(htmlInforme());
+  if (inf.length > 3000) inf = inf.slice(0, 3000) + "\n…(resumen truncado; usa «Imprimir / PDF» para el documento completo)";
+  return encabezado() + "\n\n" + (inf || "(Aún no hay datos en la app para generar el informe.)") +
+    "\n\n— Mediciones v3 —\n" + (resumenCorto() || "(sin registros)");
+}
+
+
 function fichaSOS() {
   var p = get(K.perfil, {}), app = escanearApp();
   var l = ["🆘 FICHA DE EMERGENCIA — Mi Neuroseguimiento (generada por el paciente)", "Nombre: " + (p.nombre || "—")];
@@ -438,67 +492,98 @@ function renderComunicacion() {
   actOnline(cu);
 }
 function imprimirInforme() {
+  var destino = document.getElementById("informeImpresion");
+  var html = htmlInforme();
+  if (destino) { destino.innerHTML = html + tablaV3HTML(); window.print(); return; }
   var w = window.open("", "_blank");
   if (!w) { alert("Permite las ventanas emergentes para generar el informe."); return; }
-  var sec = document.getElementById("informe");
-  var inf = sec ? (sec.innerText || "").trim() : "(Abre la pestaña Informe de la app y vuelve a intentarlo.)";
-  var filas = get(K.med, []).map(function (m) {
-    var t = TIPOS[m.tipo] || {}, est = estadoDe(m.tipo, m.valor);
-    return "<tr><td>" + fFecha(m.fecha) + " " + esc(m.hora || "") + "</td><td>" + esc(t.label || m.tipo) + "</td><td>" + m.valor + " " + esc(t.unidad || "") + "</td><td>" + esc(est.texto) + "</td></tr>";
-  }).join("");
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Informe + ampliación v3</title>' +
-    '<style>body{font-family:system-ui,sans-serif;padding:1.5cm;max-width:900px;color:#14273a}h1{font-size:17px}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border:1px solid #ccc;padding:4px 8px;font-size:12px;text-align:left}pre{white-space:pre-wrap;font-family:inherit;font-size:12px}</style></head><body>');
-  w.document.write("<h1>Mi Neuroseguimiento — informe de apoyo + mediciones v3</h1>");
-  w.document.write("<pre>" + esc(inf) + "</pre>");
-  if (filas) w.document.write("<h1>Mediciones v3 (glucemia, SpO₂, pulsaciones)</h1><table><tr><th>Fecha</th><th>Medición</th><th>Valor</th><th>Estado orientativo</th></tr>" + filas + "</table>");
+    '<style>body{font-family:system-ui,sans-serif;padding:1.5cm;max-width:900px;color:#14273a}h1{font-size:17px}' +
+    'table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border:1px solid #ccc;padding:4px 8px;font-size:12px;text-align:left}' +
+    'pre{white-space:pre-wrap;font-family:inherit;font-size:12px}</style></head><body>');
+  w.document.write("<h1>Mi Neuroseguimiento — informe de apoyo + mediciones v3</h1><pre>" + esc(htmlPlano(html)) + "</pre>");
+  w.document.write(tablaV3HTML());
   w.document.write("<p style='font-size:11px;color:#666'>Generado por el paciente con Mi Neuroseguimiento v2.2 + capa v3. No es un documento clínico firmado.</p></body></html>");
   w.document.close(); w.focus();
   setTimeout(function () { try { w.print(); } catch (e) {} }, 400);
 }
 
+
 /* ============================================================
    MÓDULO 3 · FHIR R4
    ============================================================ */
 function exportFHIR() {
-  var p = get(K.perfil, {}), LOINC = { glucemia: "2345-7", spo2: "59408-5", ppm: "8867-4" };
-  var entries = [{ resource: { resourceType: "Patient", name: [{ text: p.nombre || "Paciente" }] } }];
-  get(K.med, []).forEach(function (m) {
-    var t = TIPOS[m.tipo] || {};
+  var nombre = nombrePaciente();
+  var COD = {
+    ta:     { c: "8480-6", d: "Presión arterial sistólica" },
+    ta2:    { c: "8462-4", d: "Presión arterial diastólica" },
+    fc:     { c: "8867-4", d: "Frecuencia cardíaca" },
+    peso:   { c: "29463-7", d: "Peso corporal" },
+    altura: { c: "8302-2", d: "Altura corporal" },
+    "colesterol-total": { c: "2093-9", d: "Colesterol total" },
+    ldl:    { c: "13457-7", d: "Colesterol LDL" },
+    hba1c:  { c: "4548-4", d: "Hemoglobina glicosilada (HbA1c)" },
+    glucemia: { c: "2339-0", d: "Glucemia en sangre" },
+    temp:   { c: "8310-2", d: "Temperatura corporal" },
+    spo2:   { c: "59408-5", d: "Saturación de O₂ por pulsioximetría" }
+  };
+  var LOINC3 = {
+    glucemia: { c: "2339-0", d: "Glucemia en sangre" },
+    spo2:     { c: "59408-5", d: "Saturación de O₂ por pulsioximetría" },
+    ppm:      { c: "8867-4", d: "Frecuencia cardíaca" }
+  };
+  var d = escanearApp();
+  var entries = [{ resource: { resourceType: "Patient", id: "paciente-1", name: [{ text: nombre }] } }];
+
+  (d.patologias || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).forEach(function (p) {
+    entries.push({ resource: { resourceType: "Condition",
+      clinicalStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-clinical", code: "active", display: "Activa" }] },
+      verificationStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-ver-status", code: "unconfirmed", display: "Sin confirmar clínicamente" }] },
+      category: [{ text: "Declarado por el paciente" }],
+      code: { text: p }, subject: { reference: "paciente-1", display: nombre } } });
+  });
+
+  function obs(origen, id, val, txt, unidad, fecha, hora) {
+    var v = num(val);
+    if (v == null) return;
+    var c = origen === "n" ? COD[id] : LOINC3[id];
+    var vq = { value: v };
+    if (unidad) { vq.unit = unidad; vq.system = "http://unitsofmeasure.org"; vq.code = unidad; }
     entries.push({ resource: {
       resourceType: "Observation", status: "final",
-      code: { coding: [{ system: "http://loinc.org", code: LOINC[m.tipo] || "test-code", display: t.label || m.tipo }], text: t.label || m.tipo },
-      valueQuantity: { value: m.valor, unit: t.unidad || "", system: "http://unitsofmeasure.org", code: t.unidad === "%" ? "%" : t.unidad === "mg/dL" ? "mg/dL" : "/min" },
-      effectiveDateTime: (m.fecha || "") + (m.hora ? "T" + m.hora : ""),
-      subject: { display: p.nombre || "Paciente" }
+      code: c ? { coding: [{ system: "http://loinc.org", code: c.c, display: c.d }], text: txt } : { text: txt },
+      valueQuantity: vq,
+      effectiveDateTime: String(fecha || "") + (hora ? "T" + hora : ""),
+      subject: { reference: "paciente-1", display: nombre },
+      meta: { source: origen === "n" ? "Mi Neuroseguimiento v2.2 (núcleo)" : "mejoras-v3 " + V }
     } });
+  }
+
+  get(K.med, []).slice(-60).forEach(function (m) {
+    var t = TIPOS[m.tipo] || {};
+    obs("v3", m.tipo, m.valor, t.label || m.tipo, m.tipo === "ppm" ? "beats/min" : (t.unidad || ""), m.fecha, m.hora);
   });
-  escanearApp().mediciones.slice(-60).forEach(function (m) {
-    var v = num(m.valor); if (v == null) return;
-    entries.push({ resource: { resourceType: "Observation", status: "final", code: { text: String(m.tipo || m.medicion || "medición") }, valueQuantity: { value: v }, effectiveDateTime: m.fecha } });
+
+  d.mediciones.slice(-60).forEach(function (m) {
+    var txt = m.nombre || m.tipo, uni = m.unidad || "";
+    if (m.v2 !== undefined && m.v2 !== null && m.v2 !== "") {
+      obs("n", "ta", m.valor, txt + " (sistólica)", uni, m.fecha, m.hora);
+      obs("n", "ta2", m.v2, txt + " (diastólica)", uni, m.fecha, m.hora);
+    } else {
+      obs("n", m.tipo, m.valor, txt, uni, m.fecha, m.hora);
+    }
   });
-  var bundle = { resourceType: "Bundle", type: "collection", timestamp: new Date().toISOString(), meta: { source: "Mi Neuroseguimiento v2.2 + mejoras-v3 " + V }, entry: entries };
+
+  var bundle = { resourceType: "Bundle", type: "collection", timestamp: new Date().toISOString(),
+    meta: { source: "Mi Neuroseguimiento v2.2 + mejoras-v3 " + V }, entry: entries };
   descargar("neuroseguimiento-fhir.json", JSON.stringify(bundle, null, 2), "application/fhir+json");
 }
+
 
 /* ============================================================
    Inyección de la pestaña y arranque
    ============================================================ */
-function activarComunicacion() {
-  if (!miSec) return;
-  $$("main section").forEach(function (s) { if (s !== miSec) s.classList.add("mnx-off"); });
-  miSec.classList.remove("oculto"); miSec.classList.remove("mnx-off");
-  $$(".menu button").forEach(function (b) { b.removeAttribute("aria-current"); });
-  if (miBoton) miBoton.setAttribute("aria-current", "page");
-  var t = $(".topbar .titulo h1"); if (t) t.textContent = "Comunicación";
-  var tp = $(".topbar .titulo p"); if (tp) tp.textContent = "Equipo clínico, mensajes e informes";
-  renderComunicacion();
-  window.scrollTo(0, 0);
-}
-function desactivar() {
-  $$("main section").forEach(function (s) { s.classList.remove("mnx-off"); });
-  if (miSec) miSec.classList.add("oculto");
-  if (miBoton) miBoton.removeAttribute("aria-current");
-}
+
 
 function inyectarCSS() {
   var s = document.createElement("style");
@@ -595,41 +680,80 @@ function inyectarNavegacion() {
   if (visible) quitarRefugio(); else botonRefugio();      // menú oculto (hamburguesa) → refugio
   return visible;
 }
-function asegurar() {
+/* ===== v3.3 · la navegación la lleva el núcleo ===== */
+function esComunicacion(){ return /^#\/?comunicacion$/i.test(location.hash || ""); }
+function hayEntradaNucleo(){ return !!document.querySelector('[data-ir="comunicacion"]'); }
+function esVisible(n){ var r=n.getBoundingClientRect(); return r.width>0 && r.height>0 && getComputedStyle(n).display!=="none"; }
+function botonesDe(n){ var b=$$(":scope > button, :scope > a",n); return b.length?b:$$("button, a",n); }
+function navVisible(){
+  var lista=$$(".menu, nav, .tabs, .tabbar, .bottom-nav, .barrainferior").filter(function(n){
+    return !n.closest("#vista-comunicacion") && botonesDe(n).length>=2;
+  });
+  return lista.filter(function(n){ return n.classList.contains("menu") && esVisible(n); })[0]
+      || lista.filter(function(n){ return esVisible(n); })[0] || lista[0] || null;
+}
+function inyectarSeccion(){
+  var previo=document.getElementById("vista-comunicacion");
+  if(previo){ miSec=previo; return; }
+  var main=document.querySelector("main")||document.body;
+  miSec=el('<section id="vista-comunicacion" class="vista oculto"><h2>Comunicación clínica</h2>'
+    +'<p class="ayuda">Canal paciente ↔ equipo. Los mensajes se redactan en este dispositivo y solo salen al pulsar Enviar (tus apps de WhatsApp, correo o navegador). Sin servidores intermedios.</p>'
+    +'<div id="mnx-cuerpo"></div></section>');
+  main.appendChild(miSec);
+}
+function activarComunicacion(){
+  if(!miSec) return;
+  $$(".vista").forEach(function(s){ s.classList.toggle("oculto", s!==miSec); });
+  miSec.classList.remove("oculto");
+  var t=document.getElementById("tituloVista"); if(t) t.textContent="Comunicación";
+  var d=document.getElementById("descVista"); if(d) d.textContent="Equipo clínico, mensajes e informes";
+  $$("[data-ir]").forEach(function(b){ b.setAttribute("aria-current", b.dataset.ir==="comunicacion"?"page":"false"); });
+  renderComunicacion(); window.scrollTo(0,0);
+}
+function desactivar(){ if(miSec) miSec.classList.add("oculto"); }
+function inyectarNavegacion(){
+  if(hayEntradaNucleo()) return true;
+  var menu=navVisible(); if(!menu) return false;
+  var previo=menu.querySelector("[data-mnx-com]");
+  if(previo){ miBoton=previo; return esVisible(menu); }
+  miBoton=el('<button type="button" data-mnx-com="1"><span class="ico">📨</span>Comunicación</button>');
+  menu.appendChild(miBoton);
+  miBoton.addEventListener("click", function(e){ e.preventDefault(); location.hash="#/comunicacion"; activarComunicacion(); });
+  return esVisible(menu);
+}
+function asegurar(){
   inyectarSeccion();
-  var ok = inyectarNavegacion();
-  if (location.hash === "#comunicacion" && miSec) activarComunicacion();
-  return ok;
+  var ok=inyectarNavegacion();
+  if(esComunicacion()) activarComunicacion();
+  return ok || hayEntradaNucleo();
 }
-function vigilar() {                                       // el mismo vigilante de Mediciones
+function vigilar(){
   var t;
-  try {
-    new MutationObserver(function () {
-      clearTimeout(t);
-      t = setTimeout(function () {
-        if (!miSec || !document.body.contains(miSec) || !miBoton || !document.body.contains(miBoton)) asegurar();
-      }, 250);
-    }).observe(document.body, { childList: true, subtree: true });
-  } catch (e) {}
+  try{ new MutationObserver(function(){ clearTimeout(t); t=setTimeout(function(){
+    if(!miSec || !document.body.contains(miSec)) asegurar();
+    else if(esComunicacion() && miSec.classList.contains("oculto")) activarComunicacion();
+  },250); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 }
-function init() {
-  try {
+function init(){
+  try{
     inyectarCSS();
-    var secMed = document.getElementById("mediciones");
-    if (!secMed) $$("main section, main > div").some(function (s) {
-      if (/Nueva medición/i.test(s.textContent || "")) { secMed = s; return true; }
-    });
-    if (secMed) inyectarMediciones(secMed);
-    var ok = asegurar();
+    try{ if(typeof PINTAR==="object") PINTAR.comunicacion=function(){ renderComunicacion(); }; }catch(e){}
+    var secMed=document.getElementById("vista-mediciones")||document.getElementById("mediciones");
+    if(!secMed) $$("main section, main > div").some(function(s){ if(/Nueva medición/i.test(s.textContent||"")){ secMed=s; return true; } });
+    if(secMed) inyectarMediciones(secMed);
+    var ok=asegurar();
     vigilar();
-    [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(asegurar, ms); });  // nav que llega tarde
-    window.addEventListener("hashchange", function () { if (location.hash === "#comunicacion") activarComunicacion(); else desactivar(); });
-    window.addEventListener("online",  function () { if (miSec && !miSec.classList.contains("oculto")) renderComunicacion(); });
-    window.addEventListener("offline", function () { if (miSec && !miSec.classList.contains("oculto")) renderComunicacion(); });
-    console.log("mejoras-v3 " + V + " · nav " + (ok ? "visible OK" : "en refugio flotante"));
-  } catch (e) { console.warn("mejoras-v3: fallo parcial", e); }
+    [600,1500,3000].forEach(function(ms){ setTimeout(asegurar,ms); });
+    window.addEventListener("hashchange", function(){ if(esComunicacion()) activarComunicacion(); else desactivar(); });
+    window.addEventListener("online", function(){ if(esComunicacion()) renderComunicacion(); });
+    window.addEventListener("offline", function(){ if(esComunicacion()) renderComunicacion(); });
+    console.log("mejoras-v3 "+V+" · entrada del núcleo: "+(hayEntradaNucleo()?"SÍ":(ok?"botón inyectado":"NO ENCONTRADA")));
+  }catch(e){ console.warn("mejoras-v3: fallo parcial", e); }
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 400); });
-else setTimeout(init, 400);
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(init,400); });
+else setTimeout(init,400);
+
+
+
 
 })();
