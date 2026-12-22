@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.6";
+var V = "v3.7";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -117,7 +117,8 @@ function escanearApp() {
       arr.forEach(function (o) {
         if (!o || typeof o !== "object") return;
         if (o.intensidad !== undefined && o.fecha) res.diario.push(o);
-        else if ((o.valor !== undefined || o.v1 !== undefined) && o.fecha) res.mediciones.push(o.valor !== undefined ? o : (function () {
+               else if (o.fecha && (o.valor !== undefined || (o.v1 !== undefined && o.tipo))) res.mediciones.push(o.valor !== undefined ? o : (function () {
+
   var m = metaMedicion(o.tipo);
   return { tipo: o.tipo, nombre: m.nombre || o.tipo, valor: o.v1, v2: o.v2, unidad: m.unidad || "", fecha: o.fecha, hora: o.hora || "", contexto: o.contexto || "" };
 })());
@@ -544,8 +545,9 @@ function exportFHIR() {
   });
 
   function obs(origen, id, val, txt, unidad, fecha, hora) {
-    var v = num(val);
-    if (v == null) return;
+        var v = num(val);
+    if (v == null || !txt) return;
+
     var c = origen === "n" ? COD[id] : LOINC3[id];
     var vq = { value: v };
     if (unidad) { vq.unit = unidad; vq.system = "http://unitsofmeasure.org"; vq.code = unidad; }
@@ -564,15 +566,16 @@ function exportFHIR() {
     obs("v3", m.tipo, m.valor, t.label || m.tipo, m.tipo === "ppm" ? "beats/min" : (t.unidad || ""), m.fecha, m.hora);
   });
 
-  d.mediciones.slice(-60).forEach(function (m) {
+   d.mediciones.slice(-60).forEach(function (m) {
     var txt = m.nombre || m.tipo, uni = m.unidad || "";
-    if (m.v2 !== undefined && m.v2 !== null && m.v2 !== "") {
+    if (m.tipo === "ta" && m.v2 !== undefined && m.v2 !== null && m.v2 !== "") {
       obs("n", "ta", m.valor, txt + " (sistólica)", uni, m.fecha, m.hora);
       obs("n", "ta2", m.v2, txt + " (diastólica)", uni, m.fecha, m.hora);
     } else {
       obs("n", m.tipo, m.valor, txt, uni, m.fecha, m.hora);
     }
   });
+
 
   var bundle = { resourceType: "Bundle", type: "collection", timestamp: new Date().toISOString(),
     meta: { source: "Mi Neuroseguimiento v2.2 + mejoras-v3 " + V }, entry: entries };
