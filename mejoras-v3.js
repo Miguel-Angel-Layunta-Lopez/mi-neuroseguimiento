@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.7";
+var V = "v3.8";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -576,6 +576,33 @@ function exportFHIR() {
     }
   });
 
+  // ---- Medicación: db.pautas → MedicationStatement ----
+  try {
+    var _hoy = new Date(); _hoy.setHours(0, 0, 0, 0);
+    var _nomPac = (db.perfil && db.perfil.nombre) || "Paciente";
+    (Array.isArray(db.pautas) ? db.pautas : []).forEach(function (p) {
+      if (!p || !p.nombre) return;
+      var ini = p.inicio || "", fin = p.fin || "", est = "active";
+      if (ini && new Date(ini + "T23:59") > _hoy) est = "intended";
+      else if (fin && new Date(fin + "T12:00") < _hoy) est = "completed";
+      var ms = {
+        resourceType: "MedicationStatement",
+        status: est,
+        medicationCodeableConcept: { text: String(p.nombre) },
+        subject: { reference: "paciente-1", display: _nomPac },
+        meta: { source: "Mi Neuroseguimiento v2.2 (núcleo)" }
+      };
+      if (p.id) ms.id = "pauta-" + p.id;
+      var dtxt = [p.dosis, p.hora].filter(Boolean).join(" · ");
+      if (dtxt) ms.dosage = [{ text: dtxt }];
+      if (ini || fin) {
+        ms.effectivePeriod = {};
+        if (ini) ms.effectivePeriod.start = ini;
+        if (fin) ms.effectivePeriod.end = fin;
+      }
+      entries.push({ resource: ms });
+    });
+  } catch (e) { console.warn("pautas export:", e); }
 
   var bundle = { resourceType: "Bundle", type: "collection", timestamp: new Date().toISOString(),
     meta: { source: "Mi Neuroseguimiento v2.2 + mejoras-v3 " + V }, entry: entries };
