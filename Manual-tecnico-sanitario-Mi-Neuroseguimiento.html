@@ -1,0 +1,211 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Miguel Ángel Layunta López"><title>Manual técnico-sanitario · Mi Neuroseguimiento</title><style>
+:root{color-scheme:light;--navy:#12395c;--teal:#087f8c;--ink:#183047;--muted:#596e82;--line:#d8e3ed;--wash:#f1f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f8;color:var(--ink);font:15px/1.52 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(1000px,calc(100% - 2rem));margin:1.2rem auto 2.5rem}
+article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(1rem,3vw,2rem);box-shadow:0 8px 26px #12395c12}
+.cover{background:linear-gradient(125deg,var(--navy),var(--teal));color:#fff;padding:1.35rem 1.5rem;border-radius:13px;margin-bottom:1rem}
+.cover a{color:#fff}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;font-weight:800;color:#d8f6f4}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:.25rem 0 .5rem}
+h2{font-size:1.27rem;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:.3rem;margin:1.35rem 0 .5rem;line-height:1.25}
+h3{color:var(--navy);margin:1rem 0 .3rem}
+p{margin:.4rem 0 .7rem}
+li{margin:.18rem 0}
+ul,ol{padding-left:1.4rem}
+a{color:#145c8e;overflow-wrap:anywhere}
+.notice,.info,.danger{padding:.75rem .9rem;margin:.75rem 0;border-radius:8px}
+.notice{background:#fff5dd;border-left:5px solid #dfb95f}
+.info{background:#e8f5f5;border-left:5px solid var(--teal)}
+.danger{background:#fff0f0;border-left:5px solid #a83030}
+.qrbox{margin-top:.8rem;padding:.7rem;border:1px solid #ffffff7a;border-radius:10px;background:#ffffff12;text-align:center}
+.qrbox a{display:inline-block;margin-top:.2rem}
+.qrbox img{display:block;width:112px;height:112px;padding:5px;background:#fff;border-radius:7px;margin:.55rem auto .2rem}
+.qrhint{font-size:.86rem;color:#e6f5fb}
+table{border-collapse:collapse;width:100%;font-size:.91rem;margin:.5rem 0 .9rem}
+td,th{border:1px solid var(--line);padding:.46rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--wash);color:var(--navy)}
+.table-wrap{overflow-x:auto}
+.small{font-size:.88rem;color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin-top:1.3rem;padding-top:.6rem;color:var(--muted);font-size:.85rem}
+code{background:#eef3f8;padding:.1rem .3rem;border-radius:4px}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff;font-size:9.4pt;line-height:1.38}
+  main{width:100%;margin:0}
+  article{border:0;border-radius:0;box-shadow:none;padding:0}
+  .cover,.notice,.info,.danger,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .cover,.qrbox,.notice,.info,.danger,table{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  p,li{orphans:2;widows:2}
+  a{color:#12395c;text-decoration:none}
+}</style></head><body><main><article>
+  <header class="cover">
+    <div class="eyebrow">MANUAL 2 · DOCUMENTACIÓN TÉCNICO-SANITARIA</div>
+    <h1>Mi Neuroseguimiento</h1>
+    <p class="subtitle">Descripción funcional, límites clínicos, riesgos y preparación para evaluación</p>
+    <p><strong>Autoría:</strong> Miguel Ángel Layunta López</p>
+    <p><strong>Versión de referencia:</strong> prototipo 2.2 + capa de ampliación v3 (<code>mejoras-v3.js</code> v3.1) y ampliaciones comunicadas. Cotejar con la versión desplegada antes de aprobación.</p>
+    <div class="qrbox">
+      <div><strong>URL de Mi Neuroseguimiento</strong><br>
+        <a href="https://miguel-angel-layunta-lopez.github.io/mi-neuroseguimiento/">https://miguel-angel-layunta-lopez.github.io/mi-neuroseguimiento/</a>
+      </div>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;data=https%3A%2F%2Fmiguel-angel-layunta-lopez.github.io%2Fmi-neuroseguimiento%2F" alt="Código QR para acceder a la aplicación">
+      <div class="qrhint">Código QR para acceder a la aplicación.</div>
+    </div>
+  </header>
+
+  <div class="danger"><strong>Estado documental.</strong> Documento de apoyo basado en las funciones y el código comunicados por el autor. No acredita validación clínica, conformidad con el Reglamento (UE) 2017/745, marcado CE, autorización de comercialización, seguridad clínica ni aprobación por autoridad o entidad evaluadora. Antes de tratarlo como documentación controlada, cotejar cada afirmación con una versión congelada, identificada y probada.</div>
+
+  <h2>1. Control y alcance</h2>
+  <div class="table-wrap"><table><tbody>
+    <tr><th>Nombre</th><td>Mi Neuroseguimiento.</td></tr>
+    <tr><th>Tipo de software</th><td>Aplicación web progresiva (PWA) con interfaz HTML/CSS/JavaScript, manifiesto y service worker; alojamiento estático referido en GitHub Pages. Desde v3, incluye una capa de ampliación cliente no intrusiva (<code>mejoras-v3.js</code>) cargada tras el núcleo.</td></tr>
+    <tr><th>Autoría declarada</th><td>Miguel Ángel Layunta López.</td></tr>
+    <tr><th>Versión de referencia</th><td>La interfaz indica v2.2; la capa añade funciones etiquetadas «v3». Identificar cada release con versión, etiqueta, commit y huella de archivos (incluido <code>mejoras-v3.js</code>).</td></tr>
+    <tr><th>Estado declarado</th><td>Prototipo en fase de validación. No se declara validado ni certificado.</td></tr>
+    <tr><th>Destinatarios</th><td>Titular/responsable, desarrollo, revisores clínicos, calidad, privacidad, ciberseguridad y evaluadores competentes.</td></tr>
+  </tbody></table></div>
+  <p>La descripción se basa en material proporcionado; no constituye auditoría independiente del repositorio final, del tráfico de red, del hosting ni de la seguridad. La aplicación distribuida debe inspeccionarse antes de aceptar estas afirmaciones.</p>
+
+  <h2>2. Finalidad prevista y límites funcionales</h2>
+  <h3>2.1 Descripción de uso propuesta</h3>
+  <p>Herramienta de autorregistro para organizar información sobre síntomas, patologías seleccionadas, mediciones introducidas manualmente, cuestionarios, bienestar, pautas declaradas, observaciones de acompañantes, contactos, perfil de salud y actividad de rehabilitación anotada. Presenta tablas, gráficas descriptivas y una vista de informe imprimible para apoyar la preparación de la consulta. La capa v3 añade: registro de glucemia, SpO₂ y pulsaciones (ppm) con bandas orientativas personalizables, gráficas de puntos, tendencias descriptivas y exportación CSV; una pestaña de comunicación estructurada con el equipo (WhatsApp/e-mail/sala de vídeo mediante apps del usuario), bandeja de salida local, envío del informe y exportación FHIR R4; y una ficha SOS autogenerada.</p>
+  <h3>2.2 Funciones que no se atribuyen a la versión descrita</h3>
+  <ul>
+    <li>No diagnostica, descarta enfermedades, realiza triaje ni detecta emergencias.</li>
+    <li>No calcula probabilidad individual de ictus ni un índice de riesgo cerebrovascular.</li>
+    <li>No interpreta clínicamente mediciones ni recomienda tratamientos o cambios de dosis; las bandas de la capa v3 son orientativas y configurables.</li>
+    <li>No mide variables ni se conecta a dispositivos o historias clínicas.</li>
+    <li>No prescribe ejercicio, rehabilitación, intensidad, progresión ni objetivos terapéuticos.</li>
+    <li>No proporciona alarmas fiables de medicación, verificación de toma ni comprobación de interacciones.</li>
+    <li>No se describe cuenta clínica, sincronización con profesionales ni supervisión remota.</li>
+    <li>La capa v3 <b>no aloja videollamadas ni mensajería propia</b>: compone mensajes y abre servicios de terceros (WhatsApp, gestor de correo, salas externas); no garantiza entrega, lectura ni respuesta, no autentica al destinatario ni al remitente, y no constituye canal asistencial seguro.</li>
+  </ul>
+  <div class="notice"><strong>Evaluación regulatoria pendiente.</strong> La cualificación y clasificación dependen de la finalidad prevista real, la funcionalidad, las afirmaciones del fabricante, los usuarios y las decisiones que el software pueda influir. Llamar a una herramienta «diario» no resuelve por sí solo su situación regulatoria. La incorporación de la capa v3 (bandas con semáforo, comunicación con el equipo, exportación FHIR) <b>obliga a repetir el análisis de cualificación</b>, pues puede influir en decisiones de consulta o derivación. Se requiere análisis formal de la versión y sus claims.</div>
+
+  <h2>3. Arquitectura y despliegue descritos</h2>
+  <ul>
+    <li><strong>Interfaz:</strong> documento HTML con CSS y JavaScript del lado cliente, vistas de navegación y renderizado dinámico.</li>
+    <li><strong>Capa v3:</strong> archivo <code>mejoras-v3.js</code> cargado con <code>&lt;script defer&gt;</code> tras el núcleo; inyecta una tarjeta en la pestaña Mediciones, una pestaña nueva <code>#comunicacion</code>, su CSS y sus manejadores, sin modificar el código original. Lee defensivamente el estado de la app para los resúmenes.</li>
+    <li><strong>Persistencia:</strong> estado JSON en almacenamiento local del navegador bajo la clave <code>neuroseg_v2</code> (núcleo) y claves <code>mnx.v3.med</code>, <code>mnx.v3.contactos</code>, <code>mnx.v3.bandeja</code>, <code>mnx.v3.perfil</code>, <code>mnx.v3.umbrales</code> (capa v3).</li>
+    <li><strong>PWA:</strong> manifiesto con nombre, ámbito, URL de inicio, modo standalone, iconos y atajos (Diario, Cuestionarios, Comunicación, Informe); service worker con precaché y respuesta a solicitudes. Caché declarada <code>mi-neuroseguimiento-v7</code>, que incluye <code>mejoras-v3.js</code>.</li>
+    <li><strong>Datos:</strong> colecciones de patologías, diario, mediciones, cuestionarios, bienestar, rehabilitación, pautas, tomas, observaciones, contactos y perfil según la versión ampliada comunicada.</li>
+    <li><strong>Salidas estructuradas:</strong> CSV (mediciones v3), FHIR R4 Bundle (Patient + Observations con códigos LOINC 2345-7, 59408-5, 8867-4) generado íntegramente en cliente; sin envío a servidores FHIR.</li>
+    <li><strong>Comunicación saliente:</strong> enlaces profundos <code>wa.me</code> y <code>mailto:</code> y apertura de URL de sala de vídeo externa. El contenido viaja por servicios de terceros solo tras acción explícita del usuario.</li>
+    <li><strong>Alojamiento:</strong> servicio estático referido por el autor. No se ha auditado la configuración, registros, cabeceras o retención del proveedor.</li>
+    <li><strong>Conectividad:</strong> el service worker puede servir recursos almacenados; la disponibilidad sin conexión y la actualización deben verificarse por release.</li>
+  </ul>
+  <p>El almacenamiento local no equivale a cifrado, control de acceso, copia de seguridad, disponibilidad garantizada ni protección frente al acceso al dispositivo, perfiles compartidos, software malicioso o extensiones del navegador.</p>
+
+  <h2>4. Módulos, entradas y salidas</h2>
+  <div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Entrada y salida funcional</th><th>Límite clínico/técnico</th></tr></thead><tbody>
+    <tr><td>Patologías</td><td>Selección de entradas del catálogo, notas y visualización de señales de alarma.</td><td>Selección autodeclarada; no confirma diagnóstico. Las señales estáticas requieren control clínico.</td></tr>
+    <tr><td>Diario</td><td>Fecha, hora opcional, tipo, intensidad subjetiva 0–10 y texto; tabla y gráfica de puntos.</td><td>Autorreporte no verificado. Puede asociar patologías seleccionadas al crear el registro.</td></tr>
+    <tr><td>Mediciones</td><td>Tensión arterial, pulso, peso, glucemia, temperatura, SpO₂, TUG y, en la ampliación comunicada, altura, colesterol total, LDL y HbA1c.</td><td>Entrada manual; no valida dispositivo, calibración, técnica, ayuno, unidad alternativa ni plausibilidad clínica.</td></tr>
+    <tr><td>Mediciones v3 (nuevo)</td><td>Glucemia (mg/dL), SpO₂ (%), pulsaciones (ppm) con fecha, hora y contexto; bandas orientativas editables, semáforo, gráfica de puntos, tendencia descriptiva, CSV.</td><td>Entrada manual; bandas por defecto de reposo (70–180 / ≥95 % / 60–100) sin valor clínico; tendencia descriptiva, no predictiva.</td></tr>
+    <tr><td>Comunicación (nuevo)</td><td>Contactos del equipo (rol, teléfono, e-mail, sala), plantillas por motivo, envío vía WhatsApp/e-mail/vídeo externo, bandeja de salida local con estados enviado*/pendiente.</td><td>Sin servidor propio; no garantiza entrega ni confidencialidad; depende de apps y cuentas del usuario; teléfono en formato internacional.</td></tr>
+    <tr><td>Informe v3 (nuevo)</td><td>Vista previa de la app + mediciones v3 en ventana imprimible/PDF; resumen por WhatsApp/e-mail; exportación FHIR R4.</td><td>Documento generado por el paciente, no firmado; el cuerpo de <code>mailto:</code> puede truncarse en mensajes largos.</td></tr>
+    <tr><td>Ficha SOS (nuevo)</td><td>Texto con patologías, tratamiento y últimas mediciones declaradas, copiable o enviable a un contacto.</td><td>No es documento clínico; datos autodeclarados posiblemente incompletos.</td></tr>
+    <tr><td>Perfil de salud</td><td>Edad, diabetes, tabaco, alcohol y texto libre de otros consumos; datos de perfil.</td><td>Autodeclarado y potencialmente sensible. No verificado ni empleado para cálculo de riesgo.</td></tr>
+    <tr><td>Riesgo cerebrovascular</td><td>No se describe cálculo individual de probabilidad de ictus.</td><td>No inferir riesgo a partir de gráficas, factores aislados o mediciones registradas.</td></tr>
+    <tr><td>Rehabilitación</td><td>Fecha, actividad, duración, esfuerzo percibido 0–10 y nota; tabla y gráficas.</td><td>Registro descriptivo de actividad realizada; no es prescripción ni evaluación funcional validada.</td></tr>
+    <tr><td>Cuestionarios</td><td>Catálogo, respuestas, puntuación, fecha y descripción/fuente.</td><td>Verificar versión, idioma, población, validez, derechos, algoritmo e interpretación antes de uso sanitario.</td></tr>
+    <tr><td>Bienestar</td><td>Autovaloración, sueño opcional y nota; gráficas.</td><td>No se debe presentar como escala diagnóstica salvo validación y finalidad explícitas.</td></tr>
+    <tr><td>Medicación</td><td>Pautas y estado de toma declarado por fecha.</td><td>Sin alarma fiable, verificación de toma, conciliación ni análisis de interacciones.</td></tr>
+    <tr><td>Familia/contactos</td><td>Observaciones, autor declarado y contactos.</td><td>No autentica a quien anota ni verifica identidad o disponibilidad; puede incluir datos de terceros.</td></tr>
+    <tr><td>Informe</td><td>Vista previa, impresión o PDF de datos seleccionados.</td><td>Confirmar integridad, fidelidad, paginación y minimización de información.</td></tr>
+    <tr><td>Emergencia</td><td>Señales estáticas, ficha y enlace tel:112.</td><td>No detecta emergencias ni llama automáticamente.</td></tr>
+    <tr><td>Copia de seguridad</td><td>Exportación e importación JSON (núcleo). La capa v3 exporta CSV/FHIR y no se incluye en el JSON del núcleo.</td><td>Probar integridad, archivos incorrectos, compatibilidad de versiones y mensajes de error; documentar la doble procedencia de las copias.</td></tr>
+  </tbody></table></div>
+
+  <h2>5. Modelo de datos y representación</h2>
+  <ul>
+    <li>La clave <code>neuroseg_v2</code> debe conservarse o migrarse mediante una operación explícita y probada; no cambiarla sin plan para los datos existentes.</li>
+    <li>Las claves <code>mnx.v3.*</code> son independientes: el borrado del núcleo no las elimina, ni viceversa. Definir política conjunta de exportación, conservación y borrado.</li>
+    <li>Límites declarados de la capa v3: 2000 mediciones y 50 mensajes en bandeja; sin cifrado; sujetos a cuota de <code>localStorage</code>.</li>
+    <li>Las gráficas son descriptivas, no predicciones. Deben evaluarse escalas, ejes, pocos registros y valores atípicos para evitar interpretaciones engañosas.</li>
+    <li>La edad se declara en el perfil; no equivale a un cálculo automático desde fecha de nacimiento.</li>
+    <li>No se describe un cálculo de IMC ni de riesgo individual de ictus.</li>
+    <li>Definir unidades inequívocas. No mezclar mg/dL y mmol/L en una misma serie ni presuponer conversión automática.</li>
+    <li>El FHIR generado usa perfiles mínimos (Patient, Observation); antes de integrarse con historia clínica debe validarse contra el perfil que exija la organización receptora.</li>
+    <li>Especificar manejo de datos ausentes, duplicados, correcciones, fechas futuras, zona horaria, errores de entrada e importación.</li>
+  </ul>
+
+  <h2>6. Riesgos previsibles y controles por verificar</h2>
+  <p>Esta tabla es un punto de partida; no reemplaza un proceso formal de gestión de riesgos. Probabilidad, severidad, aceptabilidad y eficacia de controles deben justificarse con evidencia y responsabilidades definidas.</p>
+  <div class="table-wrap"><table><thead><tr><th>Peligro o situación</th><th>Daño posible</th><th>Control descrito</th><th>Evidencia pendiente</th></tr></thead><tbody>
+    <tr><td>Interpretar cuestionario o autorregistro como diagnóstico</td><td>Ansiedad, falsa tranquilidad, retraso de consulta o cambio de conducta.</td><td>Avisos y presentación descriptiva.</td><td>Pruebas de comprensión, usabilidad y revisión clínica de todos los textos.</td></tr>
+    <tr><td>Retraso ante síntomas de ictus por usar la app</td><td>Demora en la atención urgente.</td><td>Señales de alarma y acceso al 112.</td><td>Validar visibilidad, claridad, accesibilidad, funcionamiento y comprensión.</td></tr>
+    <tr><td>Bandas v3 interpretadas como criterio clínico (semáforo)</td><td>Autoalta falsa o alarma injustificada.</td><td>Texto «orientativo» en cada pantalla y bandas editables.</td><td>Revisión clínica de valores por defecto y pruebas de comprensión del semáforo.</td></tr>
+    <tr><td>Enviar datos de salud por WhatsApp/correo ordinario</td><td>Exposición a terceros, destino erróneo, incumplimiento de minimización.</td><td>Aviso explícito; el usuario decide y ejecuta el envío; plantillas breves.</td><td>Análisis de privacidad (terceros, transferencias), información al usuario y criterio del centro sobre canales admitidos.</td></tr>
+    <tr><td>Creer que un mensaje quedó entregado o leído por el equipo</td><td>Retraso asistencial.</td><td>Estado «enviado*» y bandeja de pendientes; aviso de que no hay acuse.</td><td>Pruebas de comprensión del estado y definición de tiempos de respuesta del equipo (si procede).</td></tr>
+    <tr><td>Error de valor o unidad</td><td>Resumen incorrecto y decisiones basadas en datos equivocados.</td><td>Campos tipados, etiquetas y límites de formulario disponibles.</td><td>Pruebas límite, unidades, valores extremos, corrección y usabilidad.</td></tr>
+    <tr><td>Gráfica descriptiva interpretada como pronóstico</td><td>Alarma, falsa seguridad o autocambio terapéutico.</td><td>Representación de datos introducidos y avisos de límite.</td><td>Pruebas de escalas, etiquetas, casos escasos y percepción de usuarios.</td></tr>
+    <tr><td>Ejercicio no individualizado o sobreesfuerzo</td><td>Caída, lesión, fatiga o empeoramiento.</td><td>Registro de actividad realizada y aviso de no prescripción.</td><td>Evaluar que la pantalla no sugiera objetivos o progresiones terapéuticas.</td></tr>
+    <tr><td>Pérdida de datos</td><td>Historial no disponible en consulta.</td><td>Exportación/importación JSON (núcleo) y CSV/FHIR (v3).</td><td>Pruebas de restauración, migración, integridad y advertencias antes de borrar; verificar que el usuario conoce la doble copia.</td></tr>
+    <tr><td>Acceso no autorizado a dispositivo o archivo</td><td>Exposición de datos de salud e identidad.</td><td>Persistencia local; no se describe cuenta propia.</td><td>Modelo de amenazas, evaluación de privacidad y controles de dispositivo/archivo.</td></tr>
+    <tr><td>Service worker sirve versión antigua o parcial (p. ej. sin mejoras-v3.js)</td><td>Comportamiento incoherente o pérdida de acceso.</td><td>Versionado de caché (v7) y precaché declarados.</td><td>Pruebas de actualización, uso sin conexión, rollback y migración.</td></tr>
+    <tr><td>Contenido clínico obsoleto o no autorizado</td><td>Información desactualizada o uso de material sin permiso.</td><td>Fuentes enlazadas o declaradas.</td><td>Control de vigencia, licencia, responsable y calendario de revisión.</td></tr>
+  </tbody></table></div>
+
+  <h2>7. Marco regulatorio</h2>
+  <p>El Reglamento (UE) 2017/745 (MDR) y las guías MDCG ofrecen el marco para evaluar la cualificación y clasificación del software. El análisis depende de la finalidad prevista real, la funcionalidad, los usuarios, las afirmaciones y las decisiones que pueda influir. Una guía MDCG orienta, pero no sustituye el texto legal ni constituye certificación.</p>
+  <p>Si el software cualifica como producto sanitario, las obligaciones aplicables pueden incluir gestión de calidad y riesgos, evaluación clínica, ciclo de vida del software, verificación y validación, usabilidad, ciberseguridad, vigilancia y documentación técnica. La clase y la vía de evaluación no se determinan en este manual.</p>
+  <div class="notice"><strong>Antes de declarar validación o conformidad:</strong> definir titular/fabricante y finalidad prevista; obtener análisis regulatorio formal de la versión y los claims; identificar requisitos y obligaciones con asesoramiento competente. La capa v3 debe incluirse expresamente en ese análisis: las funciones de comunicación y las bandas con semáforo amplían el conjunto de decisiones que el software puede influir respecto al núcleo v2.2.</div>
+
+  <h2>8. Protección de datos y ciberseguridad</h2>
+  <p>Los datos de salud son una categoría especial de datos personales cuando se refieren a una persona identificada o identificable. El almacenamiento local no elimina automáticamente las obligaciones de protección de datos. Deben analizarse responsables, finalidades, bases jurídicas, hosting, registros técnicos, terceros, conservación y derechos. Este texto no constituye asesoramiento jurídico.</p>
+  <ul>
+    <li>Documentar responsable del tratamiento, finalidad, base jurídica, información al usuario y canal de derechos.</li>
+    <li>Determinar si procede una evaluación de impacto de protección de datos y documentar la decisión.</li>
+    <li>Minimizar los datos y justificar especialmente campos libres sobre consumos y datos de terceros.</li>
+    <li>Evaluar almacenamiento local, acceso al dispositivo, archivos JSON/CSV/FHIR, copias, borrado, incidentes y recuperación.</li>
+    <li>Inspeccionar tráfico, dependencias, hosting, analítica, logs, service worker y posibles servicios de terceros.</li>
+    <li>La afirmación «los datos no salen del dispositivo» debe matizarse con la capa v3: al enviar, el mensaje y los resúmenes pasan por WhatsApp/Meta, proveedores de correo o plataformas de vídeo elegidas por el usuario. Documentarlo en la información al interesado y recomendar canales autorizados por el centro.</li>
+    <li>Los archivos de exportación (JSON, CSV, FHIR) contienen datos de salud en claro: recomendar protección del archivo y borrado seguro tras su uso.</li>
+  </ul>
+
+  <h2>9. Usabilidad, accesibilidad y calidad</h2>
+  <p>Etiquetas, diseño adaptable, foco visible y mensajes de estado en el código no demuestran por sí solos conformidad con WCAG ni usabilidad segura. Probar lector de pantalla, teclado, contraste, ampliación, errores, unidades, pantallas pequeñas y tareas críticas con usuarios representativos.</p>
+  <p>En la capa v3, probar además: comprensión del semáforo y de los avisos «orientativo», formato del teléfono internacional, comprensión de «enviado*» y de la bandeja de pendientes, y flujo completo mensaje→WhatsApp desde móvil e instalada. Establecer requisitos trazables, control de versiones, revisión de código, pruebas automatizadas y manuales, análisis de seguridad, gestión de defectos y releases reproducibles. La selección de estándares aplicables corresponde al proceso de calidad y evaluación regulatoria del responsable del producto.</p>
+
+  <h2>10. Plan mínimo de verificación y validación</h2>
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Prueba</th><th>Criterio propuesto</th><th>Evidencia que conservar</th></tr></thead><tbody>
+    <tr><td>V-01</td><td>Instalación PWA en navegadores y sistemas objetivo.</td><td>Manifiesto, iconos, ámbito, URL de inicio y service worker correctos.</td><td>Versiones, capturas, consola, commit y resultados.</td></tr>
+    <tr><td>V-02</td><td>Persistencia y actualización de versión.</td><td>Datos previos conservados; no hay pérdida o migración silenciosa.</td><td>Pruebas anonimizadas, copia previa y resultados antes/después.</td></tr>
+    <tr><td>V-03</td><td>Crear, consultar y eliminar registros de cada módulo.</td><td>Fechas y campos se conservan; se elimina solo el elemento elegido.</td><td>Casos de prueba, resultados y defectos.</td></tr>
+    <tr><td>V-04</td><td>Perfil de salud ampliado.</td><td>Campos admitidos y vacíos se guardan, recuperan y exportan correctamente.</td><td>Casos límite y JSON de prueba sin datos reales.</td></tr>
+    <tr><td>V-05</td><td>Mediciones y unidades.</td><td>Etiquetas, unidades, valores dobles y series vacías se comportan como se especifica.</td><td>Casos por variable y revisión clínica de presentación.</td></tr>
+    <tr><td>V-06</td><td>Rehabilitación.</td><td>Fecha, actividad, duración y esfuerzo se guardan; historial, gráficas, eliminación y exportación son coherentes.</td><td>Casos funcionales y prueba de comprensión del esfuerzo percibido.</td></tr>
+    <tr><td>V-07</td><td>Exportación, importación y borrado.</td><td>Archivo válido; archivo incorrecto se gestiona con seguridad y error comprensible.</td><td>Archivos anonimizados y resultados.</td></tr>
+    <tr><td>V-08</td><td>Informe impreso/PDF.</td><td>Datos fieles y legibles, sin truncamientos ni exposición no prevista.</td><td>PDF de prueba en navegadores objetivo.</td></tr>
+    <tr><td>V-09</td><td>Modo sin conexión, actualización y rollback.</td><td>Comportamiento documentado; fallos de red no destruyen ni duplican registros.</td><td>Pruebas con caché limpia, offline, actualización y reversión.</td></tr>
+    <tr><td>V-10</td><td>Emergencias y enlace 112.</td><td>Mensajes inequívocos; llamada solo tras acción del usuario; sin pretensión de detección.</td><td>Revisión clínica y pruebas controladas por plataforma.</td></tr>
+    <tr><td>V-11</td><td>Usabilidad y accesibilidad.</td><td>Usuarios representativos completan tareas críticas sin ayuda; niveles de accesibilidad objetivo verificados.</td><td>Informes de sesión, grabaciones o notas, lista de defectos.</td></tr>
+    <tr><td>V-12</td><td>Carga de la capa v3 offline tras caché v7.</td><td>Panel de mediciones y pestaña Comunicación disponibles sin red.</td><td>Prueba con modo avión tras primera carga; capturas.</td></tr>
+    <tr><td>V-13</td><td>Mediciones v3: alta, semáforo, bandas, tendencia, CSV.</td><td>Valores límite de banda correctos; CSV coherente con el historial; bandas editables persisten.</td><td>Casos por variable con datos ficticios.</td></tr>
+    <tr><td>V-14</td><td>Enlace WhatsApp con formato internacional y sin contacto.</td><td>Se abre el chat correcto o se informa del error sin enviar nada.</td><td>Pruebas en Android/iOS/escritorio.</td></tr>
+    <tr><td>V-15</td><td>Correo mediante <code>mailto:</code> con cuerpo largo.</td><td>Truncamiento controlado y aviso; sin pérdida silenciosa de datos críticos.</td><td>Casos con informe completo y resumido.</td></tr>
+    <tr><td>V-16</td><td>Bandeja de salida offline y reenvío.</td><td>Estados pendiente/enviado* correctos; reenvío abre el canal adecuado.</td><td>Prueba con red interrumpida y recuperación.</td></tr>
+    <tr><td>V-17</td><td>Exportación FHIR R4.</td><td>JSON bien formado; códigos LOINC y unidades UCUM correctos; validable por un validador FHIR estándar.</td><td>Archivo anonimizado y resultado del validador.</td></tr>
+    <tr><td>V-18</td><td>Informe impreso/PDF con anexo v3.</td><td>Datos fieles, legibles y paginados; sin exposición de campos no previstos.</td><td>PDF de prueba en navegadores objetivo.</td></tr>
+  </tbody></table></div>
+
+  <h2>11. Registro de cambios de la capa v3</h2>
+  <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Versión</th><th>Cambio</th></tr></thead><tbody>
+    <tr><td>2026-12-21</td><td>v3.0</td><td>Capa de ampliación cliente: mediciones avanzadas (glucemia, SpO₂, «ppm» como concentración), pestaña Comunicación (WhatsApp/e-mail/vídeo, bandeja, informe, FHIR, SOS), caché v7, atajo de manifiesto.</td></tr>
+    <tr><td>2026-12-21</td><td>v3.1</td><td>Aclaración del autor: «ppm» = pulsaciones por minuto. Se elimina el campo sustancia; bandas fisiológicas en reposo (60–100 ppm, crítico &lt;45/&gt;140) configurables; FHIR pasa a LOINC 8867-4 con unidad UCUM /min.</td></tr>
+  </tbody></table></div>
+
+  <h2>12. Pendientes antes de un uso asistencial</h2>
+  <ul>
+    <li>Acuerdo explícito con el centro sobre canales admitidos (¿WhatsApp corporativo?, ¿correo seguro?, ¿plataforma de telesalud homologada?) y tiempos de respuesta esperados.</li>
+    <li>Información al usuario y consentimiento específico para la comunicación por terceros; revisión del análisis de riesgos y de la evaluación de impacto si procede.</li>
+    <li>Revisión clínica de las bandas por defecto y de los textos de la capa v3.</li>
+    <li>Si se desea envío automático de mensajes o informes (sin apps del usuario), evaluar una plataforma con servidor, autenticación y contrato de encargado de tratamiento: sustituiría esta capa y cambiaría el marco regulatorio y de privacidad.</li>
+    <li>Congelar release v3.1 (commit, huellas de index.html, sw.js, manifest.json y mejoras-v3.js) antes de las pruebas V-12 a V-18.</li>
+  </ul>
+
+  <div class="foot">Mi Neuroseguimiento · Manual técnico-sanitario · Prototipo 2.2 + capa v3 (mejoras-v3.js v3.1) · Miguel Ángel Layunta López · Documento de apoyo: no acredita validación clínica ni conformidad regulatoria.</div>
+</article></main></body></html>

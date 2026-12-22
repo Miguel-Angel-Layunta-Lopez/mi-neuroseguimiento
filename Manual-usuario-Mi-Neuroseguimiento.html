@@ -1,0 +1,156 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Miguel Ángel Layunta López"><title>Manual de usuario · Mi Neuroseguimiento</title><style>
+:root{color-scheme:light;--navy:#12395c;--teal:#087f8c;--ink:#183047;--muted:#596e82;--line:#d8e3ed;--wash:#f1f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f8;color:var(--ink);font:15px/1.52 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(1000px,calc(100% - 2rem));margin:1.2rem auto 2.5rem}
+article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(1rem,3vw,2rem);box-shadow:0 8px 26px #12395c12}
+.cover{background:linear-gradient(125deg,var(--navy),var(--teal));color:#fff;padding:1.35rem 1.5rem;border-radius:13px;margin-bottom:1rem}
+.cover a{color:#fff}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;font-weight:800;color:#d8f6f4}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:.25rem 0 .5rem}
+h2{font-size:1.27rem;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:.3rem;margin:1.35rem 0 .5rem;line-height:1.25}
+h3{color:var(--navy);margin:1rem 0 .3rem}
+p{margin:.4rem 0 .7rem}
+li{margin:.18rem 0}
+ul,ol{padding-left:1.4rem}
+a{color:#145c8e;overflow-wrap:anywhere}
+.notice,.info,.danger{padding:.75rem .9rem;margin:.75rem 0;border-radius:8px}
+.notice{background:#fff5dd;border-left:5px solid #dfb95f}
+.info{background:#e8f5f5;border-left:5px solid var(--teal)}
+.danger{background:#fff0f0;border-left:5px solid #a83030}
+.qrbox{margin-top:.8rem;padding:.7rem;border:1px solid #ffffff7a;border-radius:10px;background:#ffffff12;text-align:center}
+.qrbox a{display:inline-block;margin-top:.2rem}
+.qrbox img{display:block;width:112px;height:112px;padding:5px;background:#fff;border-radius:7px;margin:.55rem auto .2rem}
+.qrhint{font-size:.86rem;color:#e6f5fb}
+table{border-collapse:collapse;width:100%;font-size:.91rem;margin:.5rem 0 .9rem}
+td,th{border:1px solid var(--line);padding:.46rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--wash);color:var(--navy)}
+.table-wrap{overflow-x:auto}
+.small{font-size:.88rem;color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin-top:1.3rem;padding-top:.6rem;color:var(--muted);font-size:.85rem}
+code{background:#eef3f8;padding:.1rem .3rem;border-radius:4px}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff;font-size:9.4pt;line-height:1.38}
+  main{width:100%;margin:0}
+  article{border:0;border-radius:0;box-shadow:none;padding:0}
+  .cover,.notice,.info,.danger,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .cover,.qrbox,.notice,.info,.danger,table{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  p,li{orphans:2;widows:2}
+  a{color:#12395c;text-decoration:none}
+}</style></head><body><main><article>
+  <header class="cover">
+    <div class="eyebrow">MANUAL 1 · GUÍA DE USUARIO</div>
+    <h1>Mi Neuroseguimiento</h1>
+    <p class="subtitle">Guía práctica para organizar información, medir, comunicar y preparar la consulta</p>
+    <p><strong>Autoría:</strong> Miguel Ángel Layunta López</p>
+    <p><strong>Versión de referencia:</strong> prototipo 2.2 con capa de ampliación v3 (mediciones avanzadas y comunicación clínica). Comprobar las funciones disponibles en la versión instalada.</p>
+    <div class="qrbox">
+      <div><strong>URL de Mi Neuroseguimiento</strong><br>
+        <a href="https://miguel-angel-layunta-lopez.github.io/mi-neuroseguimiento/">https://miguel-angel-layunta-lopez.github.io/mi-neuroseguimiento/</a>
+      </div>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;data=https%3A%2F%2Fmiguel-angel-layunta-lopez.github.io%2Fmi-neuroseguimiento%2F" alt="Código QR para abrir Mi Neuroseguimiento">
+      <div class="qrhint">Escanea el código QR con la cámara del móvil.</div>
+    </div>
+  </header>
+
+  <div class="notice"><strong>Importante.</strong> La aplicación es un prototipo en fase de validación. No diagnostica, no calcula el riesgo individual de ictus, no interpreta clínicamente mediciones, no prescribe ejercicios ni modifica tratamientos. No detecta emergencias ni está supervisada por profesionales. La capa v3 añade bandas de referencia <strong>orientativas</strong> y canales que usan tus propias aplicaciones (WhatsApp, correo): no garantiza la entrega de mensajes ni sustituye los cauces asistenciales. Ante una urgencia, llama al <strong>112</strong>.</div>
+
+  <h2>1. Para empezar</h2>
+  <ol>
+    <li>Abre la aplicación instalada o visita su dirección web. Instalarla crea un acceso desde el dispositivo; no crea una cuenta.</li>
+    <li>En <strong>Mi patología</strong>, marca las patologías que quieras seguir. Puedes modificar la selección más adelante.</li>
+    <li>En <strong>Mis datos</strong>, introduce solo la información que consideres necesaria y pulsa <strong>Guardar</strong>.</li>
+    <li>Utiliza Diario, Mediciones, Cuestionarios, Bienestar, Medicación, Familia, Rehabilitación, Comunicación e Informe según corresponda a tu versión.</li>
+    <li>Si dispones de la pestaña <strong>Comunicación 📨</strong>, rellena primero «Tu ficha» y añade a tu equipo clínico para poder enviarle mensajes e informes.</li>
+    <li>Exporta una copia antes de borrar datos, cambiar de dispositivo o navegador, o realizar una actualización importante.</li>
+  </ol>
+  <div class="info"><strong>Prueba inicial recomendada:</strong> familiarízate usando datos ficticios. Comprueba que sabes exportar e importar una copia antes de depender de la aplicación para conservar información.</div>
+
+  <h2>2. Navegación e Inicio</h2>
+  <p>En ordenador, usa el menú lateral. En móvil, la barra inferior muestra accesos principales y <strong>Más</strong> da acceso a las demás secciones. El control del tema alterna entre apariencia clara y oscura. Si la app está instalada, el icono de la aplicación puede ofrecer accesos directos a Diario, Cuestionarios, Comunicación e Informe.</p>
+  <p><strong>Inicio</strong> resume datos registrados y presenta registros recientes y gráficas descriptivas. Los resúmenes reflejan solo la información que has introducido; no predicen la evolución.</p>
+
+  <h2>3. Mi patología</h2>
+  <p>Busca y marca una o varias patologías del catálogo. La selección activa puede asociarse a los nuevos registros del diario y la sección puede mostrar señales de alarma relacionadas con el catálogo. Marcar una patología no confirma un diagnóstico. Las notas son personales y no sustituyen indicaciones clínicas.</p>
+
+  <h2>4. Diario</h2>
+  <p>Registra fecha, hora aproximada opcional, tipo de entrada, intensidad percibida de 0 a 10 si lo deseas y una descripción. Puedes anotar duración y circunstancias. El historial permite revisar o eliminar registros. La intensidad es una valoración personal, no una medición clínica objetiva.</p>
+
+  <h2>5. Mediciones y factores de salud</h2>
+  <h3>5.1 Mediciones de la aplicación</h3>
+  <p>En <strong>Mediciones</strong> introduce valores obtenidos externamente con un dispositivo, análisis o prueba: la aplicación no mide directamente. Según la versión instalada, pueden estar disponibles tensión arterial, frecuencia cardiaca, peso, glucemia, temperatura, saturación de oxígeno, TUG, altura, colesterol total, LDL, HbA1c y otra medición.</p>
+  <p>Registra la fecha y usa las unidades que muestra el formulario. La tensión arterial utiliza dos valores, sistólica y diastólica. La aplicación no verifica el dispositivo, el protocolo, el ayuno ni la exactitud de lo introducido; tampoco debe suponerse que convierte unidades.</p>
+  <p>En <strong>Mis datos</strong> pueden registrarse edad, diabetes, tabaquismo, consumo de alcohol y otras adicciones o consumos. Son datos autorregistrados; no se verifican ni se convierten en una puntuación de riesgo.</p>
+  <div class="notice"><strong>Riesgo de ictus:</strong> la aplicación no calcula una probabilidad individual ni una puntuación de riesgo cerebrovascular. Las gráficas representan los valores registrados, no el riesgo. Consulta su interpretación con un profesional sanitario.</div>
+
+  <h3>5.2 Mediciones avanzadas v3: glucemia, saturación de O₂ y pulsaciones</h3>
+  <p>Dentro de la pestaña <strong>Mediciones</strong> encontrarás una tarjeta nueva, <strong>«Mediciones avanzadas v3»</strong>, que permite anotar:</p>
+  <ul>
+    <li>🩸 <strong>Glucemia</strong> en mg/dL.</li>
+    <li>🫁 <strong>Saturación de oxígeno (SpO₂)</strong> en porcentaje.</li>
+    <li>❤️ <strong>Pulsaciones (ppm)</strong>, es decir, frecuencia cardiaca en pulsaciones por minuto.</li>
+  </ul>
+  <p>Cada registro admite fecha, hora y un campo <strong>«Contexto / método»</strong> muy recomendable (p. ej. «sentado tras 5 min», «en ayunas», «pulsioxímetro de dedo»). Para que las pulsaciones tengan sentido, tómalas en reposo.</p>
+  <p>La tarjeta muestra, junto a cada valor, un <strong>semáforo orientativo</strong> (✓ en banda, ● fuera de banda, ⚠ fuera de banda crítica) y una gráfica de puntos sin unir, coherente con el resto de la app. También indica tendencias descriptivas del tipo «↗ al alza en los últimos valores»: describen tus datos, <strong>no predicen ni interpretan</strong>.</p>
+  <p>Las bandas por defecto son orientativas en reposo: glucemia 70–180 mg/dL, SpO₂ ≥95 %, pulso 60–100 ppm. Puedes <strong>ajustarlas</strong> en «Bandas de referencia» si tu facultativo te ha dado objetivos propios (p. ej. si tomas betabloqueantes). Puedes exportar estas mediciones en <strong>CSV</strong> y consultar su historial; los datos se guardan solo en este navegador.</p>
+  <div class="notice"><strong>Los colores no son una decisión clínica.</strong> Un punto en verde no significa que estés bien, ni uno en rojo que tengas una urgencia. Ante síntomas, contacta con tu equipo o llama al 112 si es urgente.</div>
+
+  <h2>6. Comunicación con tu equipo clínico</h2>
+  <p>La pestaña <strong>Comunicación 📨</strong> organiza el contacto con facultativo, enfermería y administración. Los mensajes se redactan en la aplicación y salen de tu dispositivo solo cuando pulsas Enviar, usando tus propias aplicaciones: WhatsApp, tu gestor de correo o la sala de vídeo del centro. La app no aloja servidores, no almacena conversaciones en la nube ni garantiza la recepción.</p>
+  <h3>6.1 Tu ficha</h3>
+  <p>Indica nombre, facultativo/a o centro de referencia y contacto de referencia. Se usa como encabezado de mensajes e informes. Puedes borrar todos los datos de la capa v3 desde aquí (no afecta a los datos de la app original).</p>
+  <h3>6.2 Equipo clínico</h3>
+  <p>Añade contactos con su rol (Facultativo, Enfermería, Administración, Otro), nombre, teléfono, e-mail y sala de vídeo. Dos detalles importantes:</p>
+  <ul>
+    <li>El teléfono debe escribirse en <strong>formato internacional sin «+» ni espacios</strong>, p. ej. <code>34600112233</code> para un móvil español.</li>
+    <li>La «sala de vídeo» es el <strong>enlace que facilite el centro</strong> (Google Meet, Zoom, Whereby…). La aplicación solo lo abre; no hace videollamadas por sí misma.</li>
+  </ul>
+  <h3>6.3 Mensaje rápido</h3>
+  <p>Elige destinatario y motivo (consulta general, aviso de síntoma, medición fuera de banda, solicitud de cita, videollamada o envío de informe). La aplicación redacta un borrador estructurado con tus últimos datos; edítalo a tu gusto y elige canal: 💬 WhatsApp, 📧 E-mail, 🎥 Vídeo o 📋 Copiar.</p>
+  <h3>6.4 Bandeja de salida</h3>
+  <p>Cada mensaje queda registrado con su estado. «enviado*» significa que se abrió tu aplicación de envío —<strong>confirma tú que llegó</strong>—. Sin conexión quedará como «pendiente» y podrás reenviarlo desde la bandeja.</p>
+  <h3>6.5 Informe al especialista</h3>
+  <p>Desde aquí puedes: generar un <strong>PDF imprimible</strong> que combina la vista previa de la pestaña Informe con las mediciones v3; enviar un <strong>resumen por WhatsApp</strong>; enviarlo <strong>por e-mail</strong>; o <strong>exportar en formato FHIR R4</strong>, un estándar informático de salud que algunos sistemas clínicos pueden importar. Antes de enviar, revisa siempre el contenido.</p>
+  <h3>6.6 Ficha SOS</h3>
+  <p>Resume en un texto tu información declarada (patologías, tratamiento, últimas mediciones) para copiar o enviar rápidamente en una situación difícil. Es una ficha generada por el paciente, no un documento clínico.</p>
+  <div class="danger"><strong>Privacidad de los envíos.</strong> WhatsApp y el correo electrónico ordinario no son canales sanitarios seguros: los mensajes pasan por servicios de terceros. Envía solo lo imprescindible, usa los datos mínimos y, si tu centro dispone de un canal oficial (correo corporativo, portal del paciente), dale preferencia. La app no puede garantizar el secreto de lo que envías por esas vías.</div>
+  <div class="notice"><strong>No es un canal de urgencias.</strong> Un mensaje no activa ninguna alerta sanitaria ni asegura respuesta. Ante síntomas de ictus u otra urgencia (cara torcida, dificultad para hablar, debilidad en un lado del cuerpo…), llama inmediatamente al <strong>112</strong>.</div>
+
+  <h2>7. Rehabilitación</h2>
+  <p>Registra actividades efectivamente realizadas y acordadas con tu equipo sanitario: fecha, actividad, duración en minutos, esfuerzo percibido de 0 a 10 y nota opcional. Las gráficas describen los valores que anotaste; no son objetivos de entrenamiento, pruebas funcionales validadas ni recomendaciones para aumentar la actividad.</p>
+  <p>La aplicación no decide si es seguro iniciar, mantener o intensificar ejercicios. Sigue las indicaciones individualizadas de tu equipo tratante. Si aparecen síntomas preocupantes, detén la actividad y sigue el plan de seguridad que te hayan indicado.</p>
+
+  <h2>8. Cuestionarios</h2>
+  <p>Selecciona un cuestionario disponible, responde sus ítems y guarda el resultado siguiendo sus instrucciones. El resultado no confirma ni descarta por sí solo un diagnóstico. Coméntalo con un profesional si tienes dudas; no cambies tratamientos basándote en él. Deben respetarse las condiciones de uso de cada instrumento.</p>
+
+  <h2>9. Bienestar</h2>
+  <p>Puedes registrar bienestar percibido de 0 a 10, horas aproximadas de sueño y una nota. Son autorreportes; no constituyen por sí mismos escalas diagnósticas de depresión, ansiedad, riesgo o trastorno del sueño.</p>
+
+  <h2>10. Medicación</h2>
+  <p>La sección permite anotar pautas sencillas y consultar estados de toma declarados para cada fecha. «Sin confirmar» y los demás estados reflejan lo que tú indiques: la aplicación <strong>no genera alarmas fiables, no verifica la toma, no concilia tratamientos ni comprueba interacciones</strong>. Nunca cambies dosis ni suspendas un fármaco por indicación de la aplicación: consúltalo con tu equipo (puedes usar la pestaña Comunicación para hacerlo).</p>
+
+  <h2>11. Familia y acompañamiento</h2>
+  <p>Puedes registrar observaciones de familiares o cuidadores y contactos de apoyo. La aplicación no autentica a quien anota ni verifica identidades. Si una persona de tu entorno añade datos, son autordeclarados. Ten presente que también puedes estar guardando datos personales de terceros: pídeles permiso y limita la información a lo necesario.</p>
+
+  <h2>12. Informe</h2>
+  <p>La pestaña <strong>Informe</strong> prepara una vista previa con los datos seleccionados, imprimible o exportable a PDF desde tu navegador. Con la capa v3, además, el informe puede enviarse al especialista desde <strong>Comunicación</strong> (resumen por WhatsApp/e-mail o PDF ampliado con las mediciones v3). Revisa siempre el contenido antes de compartirlo: es un documento de apoyo generado por ti, no un informe clínico firmado.</p>
+
+  <h2>13. Copia de seguridad y cambio de dispositivo</h2>
+  <p>La app original exporta e importa una copia <strong>JSON</strong> con sus datos. Ten en cuenta que <strong>los datos de la capa v3 se guardan aparte</strong>: para conservarlos, exporta periódicamente el <strong>CSV de mediciones v3</strong> y, si procede, el archivo <strong>FHIR</strong> desde Comunicación. Antes de cambiar de dispositivo, navegador o borrar datos: exporta la copia JSON de la app, el CSV/FHIR de v3 y guarda los archivos en un lugar seguro (son datos de salud).</p>
+
+  <h2>14. Privacidad y límites</h2>
+  <p>La aplicación no crea cuentas ni envía tus datos a servidores propios: todo se guarda en el navegador del dispositivo. Eso significa también que <strong>no hay copia remota automática</strong>: si pierdes el dispositivo, borras los datos del navegador o usas otro equipo, necesitarás tus copias. Protege tu dispositivo (bloqueo, actualizaciones) y recuerda que los mensajes que envíes por WhatsApp o correo sí salen del dispositivo por tu acción, a través de servicios de terceros.</p>
+
+  <h2>15. Preguntas frecuentes</h2>
+  <ul>
+    <li><strong>¿Por qué no se abre WhatsApp?</strong> Comprueba el formato del teléfono (34600112233, sin «+» ni espacios) y que WhatsApp esté instalado en el dispositivo.</li>
+    <li><strong>¿El médico recibe aviso automático si un valor se pone en rojo?</strong> No. El color es orientativo y solo lo ves tú; para avisar, redacta y envía el mensaje desde «Comunicación».</li>
+    <li><strong>¿Qué hago si estoy sin conexión?</strong> Puedes seguir registrando; los mensajes quedarán «pendientes» en la bandeja y podrás reenviarlos al volver.</li>
+    <li><strong>¿Puedo quitar las bandas de referencia?</strong> Puedes ajustarlas a los objetivos que te indique tu facultativo; no retires el aviso de que son orientativas.</li>
+    <li><strong>¿Dónde están mis datos v3 al cambiar de móvil?</strong> En el CSV/FHIR que exportes; la copia JSON de la app no los incluye.</li>
+  </ul>
+
+  <div class="foot">Mi Neuroseguimiento · Manual de usuario · Prototipo 2.2 + capa v3 · Miguel Ángel Layunta López · Documento de apoyo, no sustituye la información clínica de tu equipo asistencial.</div>
+</article></main></body></html>

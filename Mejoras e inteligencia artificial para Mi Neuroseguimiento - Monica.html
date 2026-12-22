@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Propuesta de evolución de Mi Neuroseguimiento: mejoras, oportunidades, IA, seguridad y hoja de ruta. Actualizada con la capa v3.">
+  <title>Propuesta de evolución · Mi Neuroseguimiento</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #12395c;
+      --blue: #155c9c;
+      --teal: #0a8b99;
+      --ink: #172b3e;
+      --muted: #52677a;
+      --line: #d7e3ec;
+      --paper: #ffffff;
+      --wash: #f2f6fa;
+      --pale-teal: #e8f5f6;
+      --pale-blue: #edf4fa;
+      --amber: #8b5a12;
+      --pale-amber: #fff7e8;
+      --shadow: 0 10px 32px rgba(18, 57, 92, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: #eaf0f5; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .document {
+      width: min(100%, 1050px);
+      margin: 28px auto;
+      padding: 0 42px 36px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: 0 -42px 28px;
+      padding: 42px 42px 32px;
+      color: #fff;
+      background: linear-gradient(128deg, #12395c 0%, #155c7d 57%, #0a8b99 100%);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -55px;
+      bottom: -150px;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 50%;
+      content: "";
+      box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 58px rgba(255,255,255,.025);
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px;
+      color: #c9eef0;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+
+    .subtitle {
+      position: relative;
+      z-index: 1;
+      max-width: 740px;
+      margin: 14px 0 0;
+      color: #e2f0f7;
+      font-size: 1.06rem;
+    }
+
+    .authorline {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,.24);
+      color: #f4fbff;
+      font-size: .91rem;
+    }
+
+    .authorline strong { color: #fff; }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -12px 0 20px;
+    }
+
+    .print-button {
+      padding: 9px 15px;
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .print-button:hover { background: var(--navy); }
+
+    .intro {
+      display: grid;
+      grid-template-columns: 1.45fr .9fr;
+      gap: 18px;
+      margin: 0 0 26px;
+    }
+
+    .intro-main, .callout {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--wash);
+    }
+
+    .intro-main p:last-child, .callout p:last-child { margin-bottom: 0; }
+
+    .callout {
+      border-color: #c8e5e8;
+      background: var(--pale-teal);
+    }
+
+    .callout strong { color: #086673; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      color: var(--navy);
+      border: 1px solid #d4e2ee;
+      border-radius: 999px;
+      background: #fff;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+
+    .contents {
+      margin: 0 0 28px;
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .contents-title {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: .88rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .contents ol {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px 22px;
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .contents a { color: inherit; text-decoration: none; }
+    .contents a:hover { color: var(--blue); text-decoration: underline; }
+
+    section {
+      margin: 0 0 27px;
+      scroll-margin-top: 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .number {
+      flex: 0 0 auto;
+      color: var(--teal);
+      font-size: .81rem;
+      font-weight: 850;
+      letter-spacing: .09em;
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 1.35rem;
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+
+    h3 {
+      margin: 16px 0 6px;
+      color: var(--navy);
+      font-size: 1.02rem;
+      line-height: 1.35;
+    }
+
+    p { margin: 7px 0 10px; }
+    ul, ol { margin: 7px 0 12px; padding-left: 22px; }
+    li { margin: 3px 0; padding-left: 2px; }
+    strong { color: #193e5d; }
+
+    .muted { color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    .card h3 { margin: 0 0 6px; }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+    .card.teal { border-top: 3px solid var(--teal); background: #fbfefe; }
+    .card.blue { border-top: 3px solid var(--blue); background: #fcfdff; }
+    .card.green { border-top: 3px solid #1a7a4f; background: #f7fcf9; }
+
+    .note {
+      margin: 13px 0;
+      padding: 12px 15px;
+      border-left: 4px solid var(--teal);
+      border-radius: 0 9px 9px 0;
+      background: var(--pale-teal);
+    }
+
+    .caution {
+      margin: 13px 0;
+      padding: 12px 15px;
+      border: 1px solid #ecd9b3;
+      border-left: 4px solid #c18a2b;
+      border-radius: 9px;
+      background: var(--pale-amber);
+    }
+
+    .caution strong { color: var(--amber); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      counter-reset: phase;
+    }
+
+    .phase {
+      position: relative;
+      padding: 13px 15px 13px 48px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--wash);
+      counter-increment: phase;
+    }
+
+    .phase::before {
+      position: absolute;
+      top: 13px;
+      left: 14px;
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      color: white;
+      border-radius: 50%;
+      background: var(--teal);
+      content: counter(phase);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .phase h3 { margin: 0 0 4px; }
+    .phase p { margin: 0; font-size: .93rem; }
+
+    .table-wrap { margin: 11px 0; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--navy);
+      background: var(--pale-blue);
+      font-size: .79rem;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+
+    tbody tr:nth-child(even) { background: #fbfcfe; }
+
+    .st {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: .74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .st.ok  { background: #e3f4ec; color: #1a7a4f; border: 1px solid #bfe4d2; }
+    .st.par { background: #fff3d9; color: #8b5a12; border: 1px solid #ecd9b3; }
+    .st.pen { background: #e9eef4; color: #3d566e; border: 1px solid #d4e0ea; }
+    .st.fut { background: #efe9f7; color: #5b3d8a; border: 1px solid #ddd0ee; }
+
+    .leyenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 2px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .closing {
+      margin: 20px 0 0;
+      padding: 18px 20px;
+      color: #fff;
+      border-radius: 13px;
+      background: linear-gradient(120deg, var(--navy), #0b7180);
+    }
+
+    .closing h2 { margin-bottom: 7px; color: #fff; }
+    .closing p { margin: 6px 0; color: #edf8fb; }
+    .closing strong { color: #fff; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: .78rem;
+    }
+
+    @media (max-width: 700px) {
+      .document { margin: 0; padding: 0 20px 24px; }
+      .hero { margin: 0 -20px 22px; padding: 31px 22px 25px; }
+      .intro, .grid, .steps { grid-template-columns: 1fr; }
+      .contents ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { margin-top: 0; }
+      body { font-size: 14px; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 13mm 14mm; }
+
+      html, body {
+        width: auto;
+        margin: 0;
+        background: #fff;
+        font-size: 9.4pt;
+        line-height: 1.42;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .document {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .hero {
+        margin: 0 0 14px;
+        padding: 24px 27px 19px;
+        border-radius: 0;
+      }
+
+      .hero::after { right: -90px; bottom: -190px; }
+      h1 { font-size: 27pt; }
+      .subtitle { margin-top: 8px; font-size: 10pt; }
+      .authorline { margin-top: 15px; padding-top: 10px; font-size: 8.5pt; }
+      .toolbar { display: none; }
+      .intro { gap: 9px; margin-bottom: 14px; }
+      .intro-main, .callout { padding: 10px 12px; }
+      .contents { margin-bottom: 15px; padding: 9px 12px; }
+      .contents ol { gap: 2px 14px; font-size: 7.8pt; }
+      section { margin-bottom: 15px; }
+      .section-heading { margin-bottom: 7px; padding-bottom: 4px; }
+      h2 { font-size: 12pt; }
+      h3 { margin-top: 10px; font-size: 9.5pt; }
+      p { margin: 4px 0 6px; }
+      ul, ol { margin: 4px 0 7px; }
+      li { margin: 1px 0; }
+      .grid, .steps { gap: 7px; margin: 7px 0; }
+      .card, .phase { padding: 8px 10px; }
+      .phase { padding-left: 39px; }
+      .phase::before { top: 9px; left: 9px; width: 22px; height: 22px; }
+      .note, .caution { margin: 8px 0; padding: 8px 10px; }
+      th, td { padding: 5px 6px; }
+      table { font-size: 8pt; }
+      .closing { margin-top: 12px; padding: 12px 15px; }
+      footer { margin-top: 12px; padding-top: 7px; font-size: 7.5pt; }
+
+      h1, h2, h3, .section-heading, .card, .phase, .note, .caution, tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="document">
+    <header class="hero">
+      <p class="eyebrow">Documento de propuesta · Neurología · Actualizado 21-12-2026</p>
+      <h1>Evolución de Mi Neuroseguimiento</h1>
+      <p class="subtitle">Mejoras, oportunidades y nuevas funciones para una posible utilización sanitaria, con una propuesta gradual y responsable de incorporación de inteligencia artificial.</p>
+      <div class="authorline">
+        <span><strong>Autor:</strong> Miguel Ángel Layunta López</span>
+        <span><strong>Aplicación de referencia:</strong> Mi Neuroseguimiento</span>
+        <span><strong>Versión revisada:</strong> 2.2.0 + capa v3 (<code>mejoras-v3.js</code> v3.1, dic-2026)</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button class="print-button" type="button" onclick="window.print()">Imprimir o guardar como PDF</button>
+    </div>
+
+    <div class="intro">
+      <div class="intro-main">
+        <p><strong>Propósito.</strong> Presentar una visión de las mejoras que podrían estudiarse si el proyecto avanzase hacia una utilización sanitaria validada. La propuesta parte de las funciones y limitaciones descritas en los materiales de la aplicación y plantea una evolución por fases.</p>
+        <p><strong>Actualización (diciembre 2026).</strong> Una capa de ampliación cliente —«capa v3»— ya implementa un primer bloque de esta propuesta sin tocar el núcleo ni añadir servidores: mediciones avanzadas (glucemia, SpO₂ y pulsaciones) con bandas orientativas, pestaña de comunicación estructurada con el equipo (WhatsApp, e-mail o sala de vídeo del centro) con bandeja de salida sin conexión, informe ampliado imprimible, ficha SOS y exportación FHIR R4. Cada apartado indica su estado real.</p>
+        <p class="muted">Es un documento de trabajo para debate con Neurología. No constituye una evaluación clínica, regulatoria, jurídica ni de ciberseguridad.</p>
+        <div class="meta">
+          <span class="pill">Seguimiento neurológico</span>
+          <span class="pill">Capa v3 ya en marcha</span>
+          <span class="pill">Seguridad y privacidad</span>
+          <span class="pill">IA responsable</span>
+          <span class="pill">Despliegue gradual</span>
+        </div>
+        <div class="leyenda">
+          <span class="st ok">✅ Implementado en v3</span>
+          <span class="st par">🟡 Parcial</span>
+          <span class="st pen">⏳ Pendiente de decisión</span>
+          <span class="st fut">🔭 Requiere evaluación previa</span>
+        </div>
+      </div>
+      <aside class="callout">
+        <p><strong>Principio rector</strong></p>
+        <p>Ampliar la utilidad para pacientes y profesionales sin convertir inadvertidamente la aplicación en un sistema de diagnóstico, prescripción o atención de urgencias.</p>
+        <p class="muted" style="margin-top:8px">La capa v3 se ha diseñado precisamente así: solo composición de datos y apertura de canales del usuario; ninguna decisión clínica automatizada, ningún servidor propio.</p>
+      </aside>
+    </div>
+
+    <nav class="contents" aria-label="Índice del documento">
+      <p class="contents-title">Contenido</p>
+      <ol>
+        <li><a href="#resumen">Resumen ejecutivo</a></li>
+        <li><a href="#partida">Punto de partida y estado v3</a></li>
+        <li><a href="#objetivos">Objetivos</a></li>
+        <li><a href="#mejoras">Mejoras funcionales</a></li>
+        <li><a href="#integracion">Integración asistencial</a></li>
+        <li><a href="#ia">Inteligencia artificial</a></li>
+        <li><a href="#seguridad">Seguridad y privacidad</a></li>
+        <li><a href="#validacion">Validación y calidad</a></li>
+        <li><a href="#ruta">Hoja de ruta</a></li>
+        <li><a href="#indicadores">Indicadores</a></li>
+        <li><a href="#riesgos">Riesgos y controles</a></li>
+        <li><a href="#decisiones">Decisiones para Neurología</a></li>
+        <li><a href="#conclusion">Conclusión</a></li>
+      </ol>
+    </nav>
+
+    <section id="resumen">
+      <div class="section-heading"><span class="number">01</span><h2>Resumen ejecutivo</h2></div>
+      <p>Mi Neuroseguimiento ya ofrece una base para que una persona registre información relacionada con su salud y prepare un informe para la consulta. Si el proyecto avanzase hacia una utilización sanitaria validada, podría evolucionar desde un diario personal hacia una herramienta de <strong>seguimiento compartido entre paciente y equipo clínico</strong>, reforzando la calidad de los datos, la preparación de la consulta, la accesibilidad y, cuando proceda, la continuidad asistencial.</p>
+      <p>La IA podría ayudar en tareas acotadas —como resumir registros o facilitar su clasificación— siempre que los resultados sean verificables, se presenten con transparencia y no sustituyan el juicio profesional. Las funciones que interpreten datos, estimen riesgos o influyan en decisiones de diagnóstico o tratamiento necesitarían una evaluación clínica, técnica y regulatoria específica.</p>
+      <div class="note"><strong>Idea central:</strong> la validación de una versión no autoriza automáticamente todas las funciones futuras. Cada ampliación debe analizarse según su finalidad, funcionamiento y riesgo.</div>
+      <div class="note"><strong>Novedad:</strong> la capa v3 (dic-2026) ejecuta una primera franja de esta propuesta —mediciones ampliadas, comunicación estructurada con el equipo, informe enriquecido e interoperabilidad FHIR— manteniendo el modelo local-first y sin infraestructura nueva. El resto de la propuesta sigue pendiente de decisión, tal como se detalla en el mapa de estado (§2.4).</div>
+    </section>
+
+    <section id="partida">
+      <div class="section-heading"><span class="number">02</span><h2>Punto de partida y estado tras la capa v3</h2></div>
+      <p>Según los materiales facilitados, la versión 2.2 contemplaba:</p>
+      <div class="grid">
+        <article class="card teal">
+          <h3>Funciones incluidas</h3>
+          <ul>
+            <li>Diario de síntomas, episodios, mejorías y posibles efectos adversos.</li>
+            <li>Selección de patologías y etiquetado de registros con patologías activas.</li>
+            <li>Registro de mediciones introducidas por la persona usuaria.</li>
+            <li>Cuestionarios y escalas con información sobre fuentes y condiciones de uso.</li>
+            <li>Seguimiento subjetivo del bienestar, sueño y actividades de rehabilitación.</li>
+            <li>Calendario informativo de pautas, gráficas, historial e informe para consulta.</li>
+          </ul>
+        </article>
+        <article class="card blue">
+          <h3>Límites declarados</h3>
+          <ul>
+            <li>Prototipo en fase de validación; los datos se guardan localmente en el navegador.</li>
+            <li>Almacenamiento actual sin cifrar, sin sincronización ni supervisión médica.</li>
+            <li>El calendario no genera alarmas ni comprueba la toma de medicación.</li>
+            <li>La aplicación no diagnostica, no interpreta clínicamente ni recomienda cambios de tratamiento.</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3>2.3 Qué aporta ya la capa v3 <span class="st ok">✅ en funcionamiento</span></h3>
+      <ul>
+        <li><strong>Mediciones avanzadas:</strong> glucemia (mg/dL), saturación de O₂ (%) y pulsaciones (ppm) con fecha, hora, contexto/método, bandas orientativas personalizables, semáforo informativo, gráfica de puntos, tendencia descriptiva y exportación CSV.</li>
+        <li><strong>Comunicación clínica:</strong> equipo con roles (facultativo, enfermería, administración), plantillas por motivo y envío por WhatsApp, e-mail o sala de vídeo del centro mediante las apps del propio usuario; bandeja de salida con estados y reenvío diferido sin conexión.</li>
+        <li><strong>Informe ampliado:</strong> combinación de la vista previa de la app con los datos v3 en una imprimible/PDF, resumen para WhatsApp/e-mail y <strong>exportación FHIR R4</strong> generada íntegramente en cliente.</li>
+        <li><strong>Ficha SOS:</strong> resumen autogenerado de patologías, tratamiento y últimas mediciones para copiar o enviar.</li>
+        <li><strong>Marco de límites:</strong> bandas y tendencias etiquetadas como orientativas; aviso explícito de que WhatsApp/correo no son canales sanitarios seguros ni garantizan respuesta; urgencias → 112.</li>
+      </ul>
+
+      <h3>2.4 Mapa de estado de la propuesta</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ámbito de la propuesta</th><th>Elemento</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>4.1 Registro</td><td>Unidades, contexto y método claramente identificados</td><td><span class="st ok">✅ v3</span></td></tr>
+          <tr><td>4.1 Registro</td><td>Borradores de mensajes y reenvío diferido</td><td><span class="st par">🟡 bandeja v3; borradores de registros, pendiente</span></td></tr>
+          <tr><td>4.1 Registro</td><td>Búsqueda, filtros y visualización avanzada</td><td><span class="st pen">⏳</span></td></tr>
+          <tr><td>4.1 Registro</td><td>Recordatorios configurables</td><td><span class="st pen">⏳ requiere acuerdo de finalidad y responsabilidad</span></td></tr>
+          <tr><td>4.1 Registro</td><td>Acceso de cuidador con permisos definidos</td><td><span class="st pen">⏳</span></td></tr>
+          <tr><td>4.5 Informe</td><td>Informe con resumen, gráficas y procedencia de datos</td><td><span class="st par">🟡 informe v3; procedencia y periodos configurables, pendiente</span></td></tr>
+          <tr><td>4.5 / 5</td><td>Exportación estructurada interoperable</td><td><span class="st ok">✅ FHIR R4 en cliente</span></td></tr>
+          <tr><td>5 Integración</td><td>Compartición con profesionales</td><td><span class="st par">🟡 puntual e iniciada por el paciente; sin permisos revocables ni trazabilidad</span></td></tr>
+          <tr><td>5 Integración</td><td>Portal del paciente / acceso seguro del centro</td><td><span class="st pen">⏳ exige decisión institucional</span></td></tr>
+          <tr><td>5 Integración</td><td>Importación desde dispositivos</td><td><span class="st fut">🔭 Health Connect / dispositivos, evaluar</span></td></tr>
+          <tr><td>6 IA</td><td>Resumen de registros para la consulta</td><td><span class="st par">🟡 hoy determinista por plantillas; con IA, pendiente</span></td></tr>
+          <tr><td>6 IA</td><td>Clasificación, calidad, redacción, alertas, predicción</td><td><span class="st fut">🔭 evaluación previa obligatoria</span></td></tr>
+          <tr><td>7 Seguridad</td><td>Cifrado, cuentas, sincronización, auditoría</td><td><span class="st pen">⏳ cambiaría el marco regulatorio</span></td></tr>
+          <tr><td>8 Validación</td><td>Plan V&amp;V ampliado para v3 (V-12 a V-18)</td><td><span class="st par">🟡 definido en el manual técnico; por ejecutar</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Estos límites son coherentes con un prototipo. Deben revisarse antes de un piloto asistencial o de introducir cuentas, sincronización o funciones de IA.</p>
+    </section>
+
+    <section id="objetivos">
+      <div class="section-heading"><span class="number">03</span><h2>Objetivos de una evolución sanitaria</h2></div>
+      <ol>
+        <li>Mejorar la preparación de la consulta con información breve, ordenada y relevante. <span class="st par">🟡 avance con v3</span></li>
+        <li>Reducir la carga de registro para pacientes y profesionales. <span class="st par">🟡</span></li>
+        <li>Facilitar datos comprensibles y consistentes, respetando el relato de la persona. <span class="st ok">✅ contexto/método y unidades en v3</span></li>
+        <li>Apoyar un seguimiento acordado sin crear expectativas de vigilancia continua si esta no existe. <span class="st par">🟡 v3 avisa de que no hay monitorización ni respuesta garantizada</span></li>
+        <li>Facilitar, cuando sea viable, la integración con procesos asistenciales autorizados. <span class="st ok">✅ primer paso: FHIR</span></li>
+        <li>Proteger los datos durante su recogida, almacenamiento, consulta y exportación. <span class="st pen">⏳</span></li>
+        <li>Definir para cada función una finalidad, responsables, evidencias, riesgos y límites de uso. <span class="st par">🟡 documentado en manuales; falta revisión clínica formal</span></li>
+      </ol>
+    </section>
+
+    <section id="mejoras">
+      <div class="section-heading"><span class="number">04</span><h2>Mejoras funcionales prioritarias</h2></div>
+
+      <h3>4.1 Registro y experiencia de uso</h3>
+      <ul>
+        <li>Crear formularios rápidos, configurables por patología y adaptables a las necesidades de cada persona. <span class="st pen">⏳</span></li>
+        <li>Permitir guardar borradores y corregir registros, conservando un historial de cambios. <span class="st par">🟡 borradores de mensajes en v3</span></li>
+        <li>Añadir unidades, contexto y método de medición claramente identificados. <span class="st ok">✅ en el panel v3</span></li>
+        <li>Incorporar etiquetas y factores contextuales opcionales, evitando presentar asociaciones como causas. <span class="st par">🟡 campo contexto libre en v3</span></li>
+        <li>Mejorar búsqueda, filtros y visualización por fecha, tipo de registro o síntoma. <span class="st pen">⏳</span></li>
+        <li>Incluir accesibilidad reforzada: lectores de pantalla, teclado, contraste, tamaño de texto y lenguaje claro. <span class="st pen">⏳ auditar también v3</span></li>
+        <li>Ofrecer acceso a personas cuidadoras solo con autorización expresa y permisos bien definidos. <span class="st pen">⏳</span></li>
+        <li>Estudiar recordatorios configurables únicamente cuando su finalidad y responsabilidad estén acordadas. <span class="st pen">⏳</span></li>
+      </ul>
+
+      <h3>4.2 Síntomas y episodios</h3>
+      <ul>
+        <li>Ofrecer vocabularios de síntomas relevantes por enfermedad, manteniendo un campo de texto libre.</li>
+        <li>Distinguir frecuencia, duración, intensidad percibida e impacto funcional.</li>
+        <li>Facilitar calendarios y resúmenes temporales para describir la evolución.</li>
+        <li>Permitir anotar inicio, final, contexto y recuperación de un episodio cuando sea pertinente.</li>
+        <li>Identificar datos incompletos o estimados sin exigir una precisión que la persona no pueda aportar.</li>
+      </ul>
+      <p class="muted">Todo este bloque permanece pendiente de decisión; la capa v3 no lo afecta.</p>
+
+      <h3>4.3 Cuestionarios y escalas clínicas</h3>
+      <ul>
+        <li>Mantener un catálogo gobernado con nombre, versión, población, idioma, fuente, licencia, puntuación y condiciones de uso.</li>
+        <li>Mostrar fielmente instrucciones y periodos de referencia.</li>
+        <li>No modificar ítems, respuestas ni puntuaciones sin autorización y revisión.</li>
+        <li>Indicar si cada escala puede autoadministrarse o requiere administración o interpretación profesional.</li>
+        <li>Versionar los instrumentos y probar automáticamente sus puntuaciones antes de publicar cambios.</li>
+      </ul>
+
+      <h3>4.4 Medicación y tratamientos</h3>
+      <ul>
+        <li>Distinguir entre pauta introducida por la persona, confirmada por un profesional o importada de una fuente autorizada.</li>
+        <li>Permitir registrar voluntariamente tomas, omisiones o incidencias, sin inferir cumplimiento a partir de una pauta.</li>
+        <li>Documentar cambios indicados por el equipo tratante, con fecha y procedencia.</li>
+        <li>Dejar claro que un registro no confirma la toma y que la aplicación no debe utilizarse para modificar tratamientos.</li>
+        <li>No añadir recomendaciones de dosis ni comprobaciones de interacciones sin evaluación específica de seguridad y regulación.</li>
+      </ul>
+
+      <h3>4.5 Informe para consulta</h3>
+      <ul>
+        <li>Configurar informes por periodo y área clínica, con resumen, gráficos legibles y registros relevantes. <span class="st par">🟡 anexo v3 en el informe imprimible</span></li>
+        <li>Identificar qué datos proceden de la persona, de un dispositivo o de un profesional. <span class="st pen">⏳</span></li>
+        <li>Incluir fechas, unidades, instrumento y versión, además de señalar datos ausentes. <span class="st ok">✅ en v3 (fecha, unidad, contexto, versión en el pie)</span></li>
+        <li>Permitir revisar el informe y decidir qué información compartir. <span class="st par">🟡 revisión previa al envío; selección fina pendiente</span></li>
+        <li>Ofrecer exportación accesible y segura y, si se aprueba, formatos estructurados interoperables. <span class="st ok">✅ FHIR R4 + CSV</span></li>
+        <li>Evitar que gráficos o resúmenes presenten correlaciones como relaciones causales. <span class="st ok">✅ textos «descriptivo, no clínico» en v3</span></li>
+      </ul>
+    </section>
+
+    <section id="integracion">
+      <div class="section-heading"><span class="number">05</span><h2>Oportunidades de integración y atención compartida</h2></div>
+      <p>La integración debería plantearse solo con autorización institucional, evaluación de seguridad y una finalidad asistencial concreta.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Acceso y compartición</h3>
+          <ul>
+            <li>Acceso seguro a informes acordados mediante un portal del paciente. <span class="st pen">⏳</span></li>
+            <li>Compartición temporal, revocable, limitada y auditable con profesionales o cuidadores autorizados. <span class="st par">🟡 v3 permite compartición puntual iniciada por el paciente; no es revocable ni auditable</span></li>
+            <li>Revisión por profesionales antes de incorporar datos a la historia clínica. <span class="st pen">⏳ depende del centro</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Interoperabilidad y dispositivos</h3>
+          <ul>
+            <li>Evaluar intercambios con historia clínica usando estándares y perfiles aprobados. <span class="st par">🟡 FHIR R4 generado en cliente; perfil del receptor, pendiente</span></li>
+            <li>Importar datos de dispositivos de forma selectiva, conservando fecha, unidad, dispositivo y procedencia. <span class="st fut">🔭</span></li>
+            <li>Diseñar resúmenes que faciliten la consulta sin reemplazar los canales asistenciales. <span class="st ok">✅ plantillas v3</span></li>
+          </ul>
+        </article>
+      </div>
+      <div class="caution"><strong>Consideración:</strong> la integración no es automáticamente beneficiosa. Añade requisitos de identidad, permisos, trazabilidad, calidad de datos, soporte y continuidad del servicio. La capa v3 es un <em>puente blando</em> (el paciente envía), no una integración: debe presentarse así a Neurología para no generar expectativas de flujo continuo.</div>
+    </section>
+
+    <section id="ia">
+      <div class="section-heading"><span class="number">06</span><h2>Inteligencia artificial: usos potenciales y límites</h2></div>
+      <p>Conviene priorizar funciones de apoyo, organización y revisión, no decisiones clínicas automatizadas.</p>
+      <div class="note"><strong>Estado actual:</strong> la capa v3 <em>no emplea IA</em>. Los resúmenes y plantillas que genera son deterministas (reglas sobre los datos del usuario), verificables y transparentes. Todo lo relativo a IA sigue pendiente de decisión y de las salvaguardas que se listan abajo.</div>
+
+      <div class="grid">
+        <article class="card teal">
+          <h3>Usos iniciales de apoyo</h3>
+          <ul>
+            <li><strong>Resumen de registros:</strong> preparar un borrador cronológico desde la última consulta, conservando fechas y fuentes. <span class="st par">🟡 versión determinista en v3</span></li>
+            <li><strong>Clasificación sugerida:</strong> proponer una categoría y pedir confirmación a la persona. <span class="st fut">🔭</span></li>
+            <li><strong>Calidad del registro:</strong> señalar posibles duplicados o campos incompletos, sin borrar ni completar datos por cuenta propia. <span class="st fut">🔭</span></li>
+            <li><strong>Ayuda de redacción:</strong> hacer más comprensible una nota breve, mostrando siempre el original. <span class="st fut">🔭</span></li>
+            <li><strong>Ayuda de navegación:</strong> explicar cómo utilizar la aplicación, sin diagnóstico ni consejo terapéutico. <span class="st fut">🔭</span></li>
+            <li><strong>Lenguaje claro:</strong> adaptar materiales educativos aprobados, identificando la adaptación y enlazando la fuente. <span class="st fut">🔭</span></li>
+          </ul>
+        </article>
+        <article class="card blue">
+          <h3>Usos que requieren evaluación superior</h3>
+          <ul>
+            <li>Detectar cambios clínicamente relevantes en síntomas o cuestionarios.</li>
+            <li>Priorizar personas para revisión profesional o emitir alertas clínicas.</li>
+            <li>Estimar riesgos, anticipar episodios o recomendar acciones.</li>
+            <li>Sugerir diagnósticos, cambios de tratamiento o dosis.</li>
+            <li>Interpretar imágenes, señales fisiológicas o resultados de dispositivos.</li>
+          </ul>
+          <p class="muted">Ninguno está implementado ni debe estarlo sin el análisis correspondiente.</p>
+        </article>
+      </div>
+
+      <div class="caution"><strong>Funciones de mayor riesgo:</strong> si una función puede influir en decisiones de diagnóstico, tratamiento o seguimiento, no debe incorporarse como una simple mejora de interfaz. Requiere finalidad prevista, población, contexto, supervisión, análisis de riesgos, evaluación del rendimiento y revisión regulatoria aplicable.</div>
+
+      <h3>Salvaguardas mínimas para cualquier función de IA</h3>
+      <ul>
+        <li>Indicar cuándo se utiliza IA, qué datos procesa y con qué propósito.</li>
+        <li>Mostrar los registros de origen y permitir confirmar, editar o descartar propuestas.</li>
+        <li>No inventar síntomas, fechas, resultados, fuentes ni conclusiones.</li>
+        <li>Versionar el sistema y mantener trazabilidad proporcional, respetando la política de privacidad.</li>
+        <li>Evaluar errores, omisiones, sesgos y diferencias entre grupos de usuarios.</li>
+        <li>Definir supervisión, alternativa manual, mecanismo de suspensión y respuesta ante fallos.</li>
+        <li>No utilizar datos identificables para entrenar modelos externos sin base jurídica, transparencia y garantías adecuadas.</li>
+        <li>No presentarse como profesional sanitario ni como servicio de emergencia.</li>
+      </ul>
+      <div class="note"><strong>Propuesta inicial:</strong> estudiar primero resúmenes descriptivos de registros confirmados por la persona, sin diagnóstico, predicción ni recomendaciones clínicas.</div>
+    </section>
+
+    <section id="seguridad">
+      <div class="section-heading"><span class="number">07</span><h2>Seguridad, privacidad y confianza</h2></div>
+      <p>Antes de ampliar las funciones o realizar un piloto, convendría abordar como mínimo:</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Protección técnica</h3>
+          <ul>
+            <li>Cifrado en tránsito y, si se adopta almacenamiento remoto, en reposo.</li>
+            <li>Autenticación adecuada, gestión de sesiones y permisos por rol.</li>
+            <li>Copias de seguridad, recuperación, exportación y eliminación de datos. <span class="st par">🟡 CSV/FHIR en v3; sin copia remota</span></li>
+            <li>Registro de accesos y cambios con plazos de conservación definidos.</li>
+            <li>Análisis de amenazas, pruebas de seguridad y gestión de vulnerabilidades.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Gobernanza y transparencia</h3>
+          <ul>
+            <li>Minimización de datos y separación de información identificable cuando sea posible.</li>
+            <li>Políticas claras de conservación, soporte, eliminación e incidentes.</li>
+            <li>Información comprensible sobre finalidades, responsables y derechos.</li>
+            <li>Revisión de proveedores, alojamiento y tratamiento por terceros.</li>
+            <li>Modo de demostración con datos ficticios, separado del uso asistencial.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="caution"><strong>Nuevo foco abierto por la capa v3:</strong> al enviar mensajes o informes, los datos salen del dispositivo hacia servicios de terceros (WhatsApp/Meta, proveedores de correo, plataformas de vídeo) por acción explícita del usuario. Debe documentarse en la información al interesado, recomendarse los canales autorizados por el centro y aplicar minimización en las plantillas.</div>
+      <p>La transición desde almacenamiento local sin cifrar hacia cuentas o sincronización podría habilitar nuevas funciones, pero también elevaría las obligaciones técnicas, organizativas y legales. La necesidad de una evaluación de impacto en protección de datos debe determinarse con especialistas.</p>
+    </section>
+
+    <section id="validacion">
+      <div class="section-heading"><span class="number">08</span><h2>Validación clínica, regulatoria y de calidad</h2></div>
+      <p>«Validación sanitaria» puede referirse a actividades distintas —validación clínica, evaluación de usabilidad, autorización institucional o evaluación regulatoria— y no debe entenderse como aprobación genérica de todas las funciones presentes o futuras.</p>
+      <ol>
+        <li>Definir finalidad prevista, usuarios, población y entorno de uso.</li>
+        <li>Determinar qué decisiones podría influir la función y analizar riesgos clínicos, técnicos, de privacidad, usabilidad y ciberseguridad. <span class="st par">🟡 incluye ya las bandas y la comunicación de v3</span></li>
+        <li>Revisar con especialistas el marco aplicable en España y la Unión Europea, incluida la normativa de productos sanitarios, protección de datos y, cuando corresponda, inteligencia artificial.</li>
+        <li>Elaborar un plan de evaluación clínica y usabilidad proporcional al riesgo.</li>
+        <li>Validar escalas, puntuaciones e informes frente a casos de referencia.</li>
+        <li>Realizar pruebas con usuarios representativos y profesionales sanitarios.</li>
+        <li>Definir vigilancia tras el despliegue, gestión de incidentes y control de cambios.</li>
+        <li>Mantener documentación versionada, criterios de aceptación y evidencia de pruebas. <span class="st ok">✅ manuales 1 y 2 actualizados con la capa v3</span></li>
+        <li>Ejecutar las pruebas específicas V-12 a V-18 definidas en el manual técnico (capa v3 offline, semáforo y bandas, enlaces de envío, bandeja, FHIR e informe ampliado). <span class="st pen">⏳ por ejecutar</span></li>
+      </ol>
+    </section>
+
+    <section id="ruta">
+      <div class="section-heading"><span class="number">09</span><h2>Hoja de ruta propuesta</h2></div>
+      <div class="steps">
+        <article class="phase">
+          <h3>Consolidar la capa v3</h3>
+          <p>Congelar release v3.1 (commit y huellas), ejecutar V-12 a V-18, revisar clínicamente bandas y textos, y auditar accesibilidad de las pantallas nuevas.</p>
+        </article>
+        <article class="phase">
+          <h3>Acordar canales con Neurología</h3>
+          <p>Decidir qué vías se admiten (WhatsApp, correo corporativo, portal), tiempos de respuesta, y probar el flujo con datos ficticios y un pequeño grupo piloto voluntario.</p>
+        </article>
+        <article class="phase">
+          <h3>Mejorar registro y calidad de datos</h3>
+          <p>Borradores e historial de cambios, filtros y búsqueda, vocabularios de síntomas por patología y procedencia de cada dato en los informes.</p>
+        </article>
+        <article class="phase">
+          <h3>Evaluación para uso asistencial</h3>
+          <p>Análisis regulatorio formal de la versión completa (núcleo + v3), DPIA si procede, integración FHIR según perfil del centro y, solo después, valorar funciones de IA con salvaguardas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="indicadores">
+      <div class="section-heading"><span class="number">10</span><h2>Indicadores de seguimiento</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Indicador</th><th>Qué mide</th><th>Uso previsto</th></tr></thead>
+        <tbody>
+          <tr><td>Registros v3 por usuario y semana</td><td>Adhesión al nuevo panel de mediciones</td><td>Ajustar formularios y accesibilidad</td></tr>
+          <tr><td>Mensajes compuestos vs. reenviados desde bandeja</td><td>Utilidad real de la comunicación</td><td>Refinar plantillas y estados de envío</td></tr>
+          <tr><td>% de informes enviados con datos completos</td><td>Calidad de la preparación de consulta</td><td>Señalar campos ausentes con tacto</td></tr>
+          <tr><td>Comprensión del semáforo (encuesta breve)</td><td>Riesgo de interpretación clínica</td><td>Reforzar textos si hay confusión</td></tr>
+          <tr><td>Incidencias de exportación/importación</td><td>Robustez de las copias</td><td>Corregir formatos y documentar límites</td></tr>
+          <tr><td>Tiempo de respuesta del equipo (si se pilota)</td><td>Expectativa de vigilancia</td><td>Publicar plazos reales o desactivar la expectativa</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Todos los indicadores son descriptivos y agregados; ninguno debe usarse para valorar individualmente a pacientes ni profesionales sin acuerdo explícito.</p>
+    </section>
+
+    <section id="riesgos">
+      <div class="section-heading"><span class="number">11</span><h2>Riesgos y controles (ampliado con v3)</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Riesgo</th><th>Posible daño</th><th>Control actual</th><th>Control pendiente</th></tr></thead>
+        <tbody>
+          <tr><td>Confundir el semáforo v3 con criterio clínico</td><td>Autoalta falsa o alarma injustificada</td><td>Textos «orientativo», bandas editables</td><td>Revisión clínica y test de comprensión</td></tr>
+          <tr><td>Enviar datos de salud por WhatsApp/correo ordinario</td><td>Exposición a terceros, destino erróneo</td><td>Aviso explícito; envío solo tras acción del usuario</td><td>Canales autorizados por el centro; minimización en plantillas</td></tr>
+          <tr><td>Creer que un mensaje fue recibido y respondido</td><td>Retraso asistencial</td><td>Estado «enviado*»; no se promete respuesta</td><td>Definir plazos reales si hay piloto</td></tr>
+          <tr><td>Perder datos v3 al cambiar de dispositivo</td><td>Historial incompleto en consulta</td><td>CSV/FHIR exportables</td><td>Incluir v3 en la copia JSON de la app (mejora futura)</td></tr>
+          <tr><td>Service worker obsoleto sin la capa v3</td><td>Funciones ausentes o incoherentes</td><td>Caché versionada (v7)</td><td>Pruebas de actualización y rollback</td></tr>
+          <tr><td>Leer «FHIR» como integración homologada</td><td>Falsa expectativa de flujo automático</td><td>Documento de apoyo y manual técnico</td><td>Perfil FHIR del receptor y validación formal</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="decisiones">
+      <div class="section-heading"><span class="number">12</span><h2>Decisiones solicitadas a Neurología</h2></div>
+      <ol>
+        <li><strong>Canales:</strong> ¿se admite WhatsApp/correo ordinario para mensajes de pacientes, se exige canal corporativo, o se limita a citas administrativas?</li>
+        <li><strong>Bandas:</strong> revisar y firmar los valores por defecto de glucemia, SpO₂ y pulsaciones, y si se permiten bandas individuales por paciente.</li>
+        <li><strong>Respuesta:</strong> definir si el equipo responderá, en qué plazos y quién gestiona la bandeja de mensajes entrantes.</li>
+        <li><strong>Piloto:</strong> aprobar o no un piloto acotado con datos ficticios o anonimizados y usuarios voluntarios.</li>
+        <li><strong>Interoperabilidad:</strong> si el centro puede recibir archivos FHIR/CSV y con qué requisitos de seguridad.</li>
+        <li><strong>Futuro:</strong> si se desea mensajería automática o telesalud real, autorizar la evaluación de una plataforma con servidor (cambiaría responsabilidades, RGPD y marco de producto sanitario).</li>
+      </ol>
+    </section>
+
+    <section id="conclusion">
+      <div class="section-heading"><span class="number">13</span><h2>Conclusión</h2></div>
+      <div class="closing">
+        <h2>De diario personal a puente con el equipo</h2>
+        <p>La capa v3 demuestra que es posible ganar utilidad clínica —mediciones ampliadas, comunicación estructurada, informes interoperables— <strong>sin traicionar el modelo local-first</strong> ni asumir todavía riesgos de plataforma.</p>
+        <p>El siguiente tramo de la evolución ya no es solo técnico: exige <strong>decisiones de Neurología</strong> sobre canales, bandas, plazos de respuesta y alcance del piloto, junto con la revisión clínica, de privacidad y regulatoria proporcionada a cada función.</p>
+        <p><strong>Propuesta:</strong> consolidar v3, decidir canales y piloto en la próxima reunión; dejar la IA y la integración con historia clínica para una fase con evaluación formal específica.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Propuesta de evolución · Mi Neuroseguimiento 2.2 + capa v3 (mejoras-v3.js v3.1)</span>
+      <span>Miguel Ángel Layunta López · 21-12-2026 · Documento de trabajo, no evaluación clínica ni regulatoria</span>
+    </footer>
+  </main>
+</body>
+</html>
