@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.9";
+var V = "v3.10";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
