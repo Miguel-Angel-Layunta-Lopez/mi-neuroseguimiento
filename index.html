@@ -763,7 +763,7 @@ const VISTAS={
  datos:{t:"Mis datos",d:"Perfil y copias de seguridad",i:"💾"},
   comunicacion:{t:"Comunicación",d:"Equipo clínico, mensajes e informes",i:"📨"}
 };
-const MOVILES=["inicio","diario","cuestionarios","informe"];
+const MOVILES=["inicio","diario","mediciones","comunicacion","informe"];
 function construirMenus(){
  document.getElementById("menuLateral").innerHTML=Object.entries(VISTAS).map(([k,v])=>
 `<button type="button" data-ir="${k}"><span class="ico" aria-hidden="true">${v.i}</span>${v.t}</button>`).join("");
@@ -1274,7 +1274,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
   });
 })();
 </script>
-<script src="./mejoras-v3.js?v=3.10" defer></script>
+<script src="./mejoras-v3.js?v=3.11" defer></script>
 
 </body>
 </html>

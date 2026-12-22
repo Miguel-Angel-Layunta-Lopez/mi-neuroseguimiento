@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.10";
+var V = "v3.11";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -604,6 +604,55 @@ function exportFHIR() {
       entries.push({ resource: ms });
     });
   } catch (e) { console.warn("pautas export:", e); }
+  /* --- v3.11A: diabetes declarada en Mis datos --- */
+try{
+  var dia=(db.perfil&&db.perfil.salud&&db.perfil.salud.diabetes)||"";
+  var dTxt= dia==="tipo1" ? "Diabetes mellitus tipo 1"
+          : dia==="tipo2" ? "Diabetes mellitus tipo 2" : "";
+  if(dTxt){ entradas.push({resource:{resourceType:"Condition",
+    clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-clinical",code:"active",display:"Activa"}]},
+    verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-ver-status",code:"unconfirmed",display:"Sin confirmar clínicamente"}]},
+    category:[{text:"Declarado por el paciente"}],
+    code:{text:dTxt},
+    subject:{reference:"paciente-1",display:nombrePaciente()},
+    meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}); }
+}catch(e){}
+/* --- v3.11B: cuestionarios --- */
+try{
+  var NOMQ={phq2:"PHQ-2 (cribado de depresión)",gad2:"GAD-2 (cribado de ansiedad)",
+            epworth:"Somnolencia (Escala de Epworth)","fatiga-nrs":"Fatiga (Escala Numérica)"};
+  (db.cuestionarios||[]).forEach(function(c){
+    entradas.push({resource:{resourceType:"Observation",status:"final",
+      code:{text:NOMQ[c.inst]||c.inst},
+      valueQuantity:{value:num(c.puntuacion),unit:"puntos",code:"{score}"},
+      effectiveDateTime:(c.fecha||"")+"T00:00",
+      subject:{reference:"paciente-1",display:nombrePaciente()},
+      note:[{text:"Puntuación "+c.puntuacion+" sobre "+(c.max||"?")+" · ítems: "+(c.detalle||[]).join(", ")}],
+      meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}});
+  });
+}catch(e){}
+/* --- v3.11C: adherencia desde db.tomas --- */
+try{
+  var porId={}; (db.pautas||[]).forEach(function(p){porId[p.id]=p;});
+  Object.keys(db.tomas||{}).forEach(function(fecha){
+    var delDia=db.tomas[fecha]||{};
+    Object.keys(delDia).forEach(function(pid){
+      var p=porId[pid]||{nombre:"Medicación",hora:"",dosis:""};
+      var v=delDia[pid];
+      var st = v==="no" ? "aborted" : "completed";
+      var nota = v==="no" ? "Dosis no administrada (declarado por el paciente)."
+               : v==="parcial" ? "Toma parcial (declarado por el paciente)." : "";
+      entradas.push({resource:{resourceType:"MedicationAdministration",id:"toma-"+fecha+"-"+pid,
+        status:st,
+        medicationCodeableConcept:{text:(p.nombre||"")+(p.dosis?" · "+p.dosis:"")},
+        effectiveDateTime:fecha+"T"+(p.hora||"00:00"),
+        subject:{reference:"paciente-1",display:nombrePaciente()},
+        note: nota?[{text:nota}]:undefined,
+        meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}});
+    });
+  });
+}catch(e){}
+
     // ---- Orden del Bundle: tipo, y fecha (reciente primero) dentro del tipo ----
   try {
     var RANGO = { Patient: 0, Condition: 1, MedicationStatement: 2, Observation: 3 };
