@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.12";
+var V = "v3.13";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -545,9 +545,8 @@ function exportFHIR() {
   });
 
   function obs(origen, id, val, txt, unidad, fecha, hora) {
-        var v = num(val);
+    var v = num(val);
     if (v == null || !txt) return;
-
     var c = origen === "n" ? COD[id] : LOINC3[id];
     var vq = { value: v };
     if (unidad) { vq.unit = unidad; vq.system = "http://unitsofmeasure.org"; vq.code = unidad; }
@@ -566,7 +565,7 @@ function exportFHIR() {
     obs("v3", m.tipo, m.valor, t.label || m.tipo, m.tipo === "ppm" ? "beats/min" : (t.unidad || ""), m.fecha, m.hora);
   });
 
-   d.mediciones.slice(-60).forEach(function (m) {
+  d.mediciones.slice(-60).forEach(function (m) {
     var txt = m.nombre || m.tipo, uni = m.unidad || "";
     if (m.tipo === "ta" && m.v2 !== undefined && m.v2 !== null && m.v2 !== "") {
       obs("n", "ta", m.valor, txt + " (sistólica)", uni, m.fecha, m.hora);
@@ -583,8 +582,7 @@ function exportFHIR() {
     (Array.isArray(db.pautas) ? db.pautas : []).forEach(function (p) {
       if (!p || !p.nombre) return;
       var ini = p.inicio || "", fin = p.fin || "", est = "active";
-            if (ini && new Date(ini + "T00:00") > _hoy) est = "intended";
-
+      if (ini && new Date(ini + "T00:00") > _hoy) est = "intended";
       else if (fin && new Date(fin + "T12:00") < _hoy) est = "completed";
       var ms = {
         resourceType: "MedicationStatement",
@@ -604,58 +602,66 @@ function exportFHIR() {
       entries.push({ resource: ms });
     });
   } catch (e) { console.warn("pautas export:", e); }
-  /* --- v3.11A: diabetes declarada en Mis datos --- */
-try{
-  var dia=(db.perfil&&db.perfil.salud&&db.perfil.salud.diabetes)||"";
-  var dTxt= dia==="tipo1" ? "Diabetes mellitus tipo 1"
-          : dia==="tipo2" ? "Diabetes mellitus tipo 2" : "";
-  if(dTxt){ entradas.push({resource:{resourceType:"Condition",
-    clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-clinical",code:"active",display:"Activa"}]},
-    verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-ver-status",code:"unconfirmed",display:"Sin confirmar clínicamente"}]},
-    category:[{text:"Declarado por el paciente"}],
-    code:{text:dTxt},
-    subject:{reference:"paciente-1",display:nombrePaciente()},
-    meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}}); }
-}catch(e){}
-/* --- v3.11B: cuestionarios --- */
-try{
-  var NOMQ={phq2:"PHQ-2 (cribado de depresión)",gad2:"GAD-2 (cribado de ansiedad)",
-            epworth:"Somnolencia (Escala de Epworth)","fatiga-nrs":"Fatiga (Escala Numérica)"};
-  (db.cuestionarios||[]).forEach(function(c){
-    entradas.push({resource:{resourceType:"Observation",status:"final",
-      code:{text:NOMQ[c.inst]||c.inst},
-      valueQuantity:{value:num(c.puntuacion),unit:"puntos",code:"{score}"},
-      effectiveDateTime:(c.fecha||"")+"T00:00",
-      subject:{reference:"paciente-1",display:nombrePaciente()},
-      note:[{text:"Puntuación "+c.puntuacion+" sobre "+(c.max||"?")+" · ítems: "+(c.detalle||[]).join(", ")}],
-      meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}});
-  });
-}catch(e){}
-/* --- v3.11C: adherencia desde db.tomas --- */
-try{
-  var porId={}; (db.pautas||[]).forEach(function(p){porId[p.id]=p;});
-  Object.keys(db.tomas||{}).forEach(function(fecha){
-    var delDia=db.tomas[fecha]||{};
-    Object.keys(delDia).forEach(function(pid){
-      var p=porId[pid]||{nombre:"Medicación",hora:"",dosis:""};
-      var v=delDia[pid];
-      var st = v==="no" ? "aborted" : "completed";
-      var nota = v==="no" ? "Dosis no administrada (declarado por el paciente)."
-               : v==="parcial" ? "Toma parcial (declarado por el paciente)." : "";
-      entradas.push({resource:{resourceType:"MedicationAdministration",id:"toma-"+fecha+"-"+pid,
-        status:st,
-        medicationCodeableConcept:{text:(p.nombre||"")+(p.dosis?" · "+p.dosis:"")},
-        effectiveDateTime:fecha+"T"+(p.hora||"00:00"),
-        subject:{reference:"paciente-1",display:nombrePaciente()},
-        note: nota?[{text:nota}]:undefined,
-        meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}});
-    });
-  });
-}catch(e){}
 
-    // ---- Orden del Bundle: tipo, y fecha (reciente primero) dentro del tipo ----
+  // ---- v3.13A: diabetes declarada en Mis datos → Condition ----
   try {
-    var RANGO = { Patient: 0, Condition: 1, MedicationStatement: 2, Observation: 3 };
+    var dia = (db.perfil && db.perfil.salud && db.perfil.salud.diabetes) || "";
+    var dTxt = dia === "tipo1" ? "Diabetes mellitus tipo 1"
+             : dia === "tipo2" ? "Diabetes mellitus tipo 2" : "";
+    if (dTxt) {
+      entries.push({ resource: { resourceType: "Condition",
+        clinicalStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-clinical", code: "active", display: "Activa" }] },
+        verificationStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-ver-status", code: "unconfirmed", display: "Sin confirmar clínicamente" }] },
+        category: [{ text: "Declarado por el paciente" }],
+        code: { text: dTxt },
+        subject: { reference: "paciente-1", display: nombre },
+        meta: { source: "Mi Neuroseguimiento v2.2 (núcleo)" } } });
+    }
+  } catch (e) { console.warn("diabetes export:", e); }
+
+  // ---- v3.13B: cuestionarios → Observation (solo code.text, sin LOINC inventado) ----
+  try {
+    var NOMQ = { phq2: "PHQ-2 (cribado de depresión)", gad2: "GAD-2 (cribado de ansiedad)",
+                 epworth: "Somnolencia (Escala de Epworth)", "fatiga-nrs": "Fatiga (Escala Numérica)" };
+    (db.cuestionarios || []).slice(-40).forEach(function (c) {
+      var pv = num(c.puntuacion);
+      if (pv == null) return;
+      entries.push({ resource: { resourceType: "Observation", status: "final",
+        code: { text: NOMQ[c.inst] || c.inst },
+        valueQuantity: { value: pv, unit: "puntos", system: "http://unitsofmeasure.org", code: "{score}" },
+        effectiveDateTime: String(c.fecha || "") + "T00:00",
+        subject: { reference: "paciente-1", display: nombre },
+        note: [{ text: "Puntuación " + c.puntuacion + " sobre " + (c.max || "?") + " · ítems: " + (c.detalle || []).join(", ") }],
+        meta: { source: "Mi Neuroseguimiento v2.2 (núcleo)" } } });
+    });
+  } catch (e) { console.warn("cuestionarios export:", e); }
+
+  // ---- v3.13C: adherencia: db.tomas → MedicationAdministration ----
+  try {
+    var porId = {}; (db.pautas || []).forEach(function (p) { porId[p.id] = p; });
+    Object.keys(db.tomas || {}).forEach(function (fecha) {
+      var delDia = db.tomas[fecha] || {};
+      Object.keys(delDia).forEach(function (pid) {
+        var p = porId[pid] || { nombre: "Medicación", hora: "", dosis: "" };
+        var v = delDia[pid];
+        var st = v === "no" ? "aborted" : "completed";
+        var nota = v === "no" ? "Dosis no administrada (declarado por el paciente)."
+                 : v === "parcial" ? "Toma parcial (declarado por el paciente)." : "";
+        var ma = { resourceType: "MedicationAdministration", id: "toma-" + fecha + "-" + pid,
+          status: st,
+          medicationCodeableConcept: { text: String(p.nombre || "") + (p.dosis ? " · " + p.dosis : "") },
+          effectiveDateTime: fecha + "T" + (p.hora || "00:00"),
+          subject: { reference: "paciente-1", display: nombre },
+          meta: { source: "Mi Neuroseguimiento v2.2 (núcleo)" } };
+        if (nota) ma.note = [{ text: nota }];
+        entries.push({ resource: ma });
+      });
+    });
+  } catch (e) { console.warn("adherencia export:", e); }
+
+  // ---- Orden del Bundle: tipo, y fecha (reciente primero) dentro del tipo ----
+  try {
+    var RANGO = { Patient: 0, Condition: 1, MedicationStatement: 2, MedicationAdministration: 2.5, Observation: 3 };
     entries.sort(function (a, b) {
       var ra = a.resource || {}, rb = b.resource || {};
       var ta = RANGO[ra.resourceType], tb = RANGO[rb.resourceType];
@@ -669,12 +675,10 @@ try{
     });
   } catch (e) { console.warn("orden:", e); }
 
-
   var bundle = { resourceType: "Bundle", type: "collection", timestamp: new Date().toISOString(),
     meta: { source: "Mi Neuroseguimiento v2.2 + mejoras-v3 " + V }, entry: entries };
   descargar("neuroseguimiento-fhir.json", JSON.stringify(bundle, null, 2), "application/fhir+json");
 }
-
 
 /* ============================================================
    Inyección de la pestaña y arranque
