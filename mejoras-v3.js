@@ -12,7 +12,7 @@
  ============================================================ */
 (function () {
 "use strict";
-var V = "v3.11";
+var V = "v3.12";
 var K = { med: "mnx.v3.med", contactos: "mnx.v3.contactos", bandeja: "mnx.v3.bandeja", perfil: "mnx.v3.perfil", umbrales: "mnx.v3.umbrales" };
 var miBoton = null, miSec = null;
 
@@ -615,7 +615,7 @@ try{
     category:[{text:"Declarado por el paciente"}],
     code:{text:dTxt},
     subject:{reference:"paciente-1",display:nombrePaciente()},
-    meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}); }
+    meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}}); }
 }catch(e){}
 /* --- v3.11B: cuestionarios --- */
 try{
@@ -628,7 +628,7 @@ try{
       effectiveDateTime:(c.fecha||"")+"T00:00",
       subject:{reference:"paciente-1",display:nombrePaciente()},
       note:[{text:"Puntuación "+c.puntuacion+" sobre "+(c.max||"?")+" · ítems: "+(c.detalle||[]).join(", ")}],
-      meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}});
+      meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}});
   });
 }catch(e){}
 /* --- v3.11C: adherencia desde db.tomas --- */
@@ -648,7 +648,7 @@ try{
         effectiveDateTime:fecha+"T"+(p.hora||"00:00"),
         subject:{reference:"paciente-1",display:nombrePaciente()},
         note: nota?[{text:nota}]:undefined,
-        meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}});
+        meta:{source:"Mi Neuroseguimiento v2.2 (núcleo)"}}});
     });
   });
 }catch(e){}
